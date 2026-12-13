@@ -262,15 +262,10 @@ const portraitEl = document.getElementById("portrait");
 const textboxEl = document.getElementById("textbox");
 const sceneEl = document.getElementById("scene-name");
 const bgm = document.getElementById("bgm");
-const clickPool = [];
-const clickSrc = document.getElementById("click-sfx");
-for (let i = 0; i < 5; i++) {
-  const a = clickSrc.cloneNode(true);
-  a.volume = 0.4;
-  a.load();
-  clickPool.push(a);
-}
-let clickIdx = 0;
+const clickSfx = document.getElementById("click-sfx");
+clickSfx.volume = 0.5;
+clickSfx.load();
+let audioUnlocked = false;
 
 // Preload images
 const preload = new Set();
@@ -289,10 +284,9 @@ scenes.forEach(s => {
 });
 
 function playClick() {
-  const sfx = clickPool[clickIdx];
-  sfx.currentTime = 0;
-  sfx.play().catch(()=>{});
-  clickIdx = (clickIdx + 1) % clickPool.length;
+  if (!audioUnlocked) return;
+  clickSfx.currentTime = 0;
+  clickSfx.play().catch(()=>{});
 }
 
 function typeText(fullText, callback) {
@@ -468,8 +462,10 @@ function closeLog() { document.getElementById("log").classList.remove("show"); }
 
 // Start BGM on first interaction
 document.body.addEventListener("click", () => {
+  audioUnlocked = true;
   bgm.volume = 0.3;
   bgm.play().catch(()=>{});
+  clickSfx.play().then(() => { clickSfx.pause(); clickSfx.currentTime = 0; }).catch(()=>{});
 }, { once: true });
 
 
