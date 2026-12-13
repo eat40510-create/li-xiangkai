@@ -122,12 +122,13 @@ body {
     <button class="close-btn" onclick="closeLog()">關閉</button>
   </div>
 </div>
+<audio id="click-sfx" preload="auto">
+  <source src="click.mp3" type="audio/mpeg">
+</audio>
 <audio id="bgm" loop>
   <source src="bgm.mp3" type="audio/mpeg">
 </audio>
-<audio id="click-sfx">
-  <source src="click.mp3" type="audio/mpeg">
-</audio>
+
 <script>
 const scenes = [
   { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"九月中旬的午後，窗戶半開，海風帶著淡淡的鹹味吹進來。班會進行到校慶攤位討論，幾個同學提議做飲品，最後投票決定辦理「班級咖啡廳」。", next:1 },
@@ -261,8 +262,15 @@ const portraitEl = document.getElementById("portrait");
 const textboxEl = document.getElementById("textbox");
 const sceneEl = document.getElementById("scene-name");
 const bgm = document.getElementById("bgm");
-const clickSfx = document.getElementById("click-sfx");
-clickSfx.load();
+const clickPool = [];
+const clickSrc = document.getElementById("click-sfx");
+for (let i = 0; i < 5; i++) {
+  const a = clickSrc.cloneNode(true);
+  a.volume = 0.4;
+  a.load();
+  clickPool.push(a);
+}
+let clickIdx = 0;
 
 // Preload images
 const preload = new Set();
@@ -281,9 +289,10 @@ scenes.forEach(s => {
 });
 
 function playClick() {
-  const sfx = clickSfx.cloneNode();
-  sfx.volume = 0.5;
+  const sfx = clickPool[clickIdx];
+  sfx.currentTime = 0;
   sfx.play().catch(()=>{});
+  clickIdx = (clickIdx + 1) % clickPool.length;
 }
 
 function typeText(fullText, callback) {
