@@ -13,22 +13,22 @@ body {
 }
 #phone {
   width: 100%; max-width: 420px; height: 100vh; max-height: 900px;
-  background: #000; position: relative; overflow: hidden; border-radius: 32px;
+  background: #fff; position: relative; overflow: hidden; border-radius: 32px;
   box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
 }
-#bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 0.6s ease; }
+#bg { position: absolute; inset: 0; background-size: cover; background-position: center; background-color: #fff; transition: opacity 0.5s ease; }
 #sprite {
   position: absolute; top: 48%; left: 50%; transform: translate(-50%, -42%);
   height: 85%; max-height: 720px; object-fit: contain;
   filter: drop-shadow(0 16px 24px rgba(0,0,0,0.4)); z-index: 5;
   cursor: pointer; transition: opacity 0.2s;
 }
-#ui-top { position: absolute; top: 18px; left: 18px; right: 18px; display: flex; justify-content: space-between; z-index: 10; }
+#ui-top { position: absolute; top: 18px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; z-index: 10; gap: 8px; }
 #scene-name, #affection {
   background: rgba(0,0,0,0.5); backdrop-filter: blur(16px); padding: 8px 16px;
   border-radius: 20px; font-size: 14px;
 }
-#affection { background: rgba(255,213,106,0.22); color: #ffd56a; }
+#affection { background: rgba(255,130,160,0.85); color: #fff; font-weight: 600; }
 #menu-btn {
   position: absolute; top: 18px; right: 120px;
   background: rgba(0,0,0,0.5); backdrop-filter: blur(16px);
@@ -85,6 +85,25 @@ body {
   box-shadow: 0 4px 20px rgba(255,213,106,0.3);
 }
 #start-btn:active { transform: scale(0.98); }
+
+#volume-panel {
+  position: absolute; top: 60px; right: 18px; z-index: 15;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(16px);
+  padding: 16px; border-radius: 16px; display: none; min-width: 180px;
+}
+#volume-panel.show { display: block; }
+#volume-panel label { display: block; font-size: 13px; margin-bottom: 4px; color: #ffd56a; }
+#volume-panel input { width: 100%; margin-bottom: 12px; }
+
+
+#love-heart {
+  position: absolute; top: 12%; left: 50%; transform: translateX(-50%);
+  width: 80px; height: 80px; z-index: 8; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s, transform 0.5s;
+}
+#love-heart.show {
+  opacity: 1; transform: translateX(-50%) translateY(-30px);
+}
 </style>
 </head>
 <body>
@@ -96,12 +115,25 @@ body {
 </div>
 
   <div id="bg"></div>
+  <img id="love-heart" src="love.png" alt="">
   <img id="sprite" src="" alt="">
-  <div id="ui-top">
+  <div id="ui-top" style="display:flex;justify-content:space-between;align-items:center;">
     <div id="scene-name">教室</div>
-    <div id="affection">好感 12</div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <div id="cg-btn" style="background:rgba(0,0,0,0.5);padding:8px 14px;border-radius:18px;font-size:14px;cursor:pointer;">CG</div>
+      <div id="log-btn" style="background:rgba(0,0,0,0.5);padding:8px 14px;border-radius:18px;font-size:14px;cursor:pointer;">回顧</div>
+      <div id="vol-btn" style="background:rgba(0,0,0,0.5);padding:8px 14px;border-radius:18px;font-size:14px;cursor:pointer;">音量</div>
+      <div id="affection" style="background:rgba(255,130,160,0.85);color:#fff;padding:8px 14px;border-radius:18px;font-size:14px;font-weight:600;">好感 12</div>
+    </div>
   </div>
-  <div id="cg-btn" style="position:absolute;top:18px;right:200px;background:rgba(0,0,0,0.5);backdrop-filter:blur(16px);padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;z-index:11;">CG</div><div id="log-btn" style="position:absolute;top:18px;right:140px;background:rgba(0,0,0,0.5);backdrop-filter:blur(16px);padding:8px 12px;border-radius:20px;font-size:13px;cursor:pointer;z-index:11;">回顧</div>
+  
+<div id="volume-panel">
+  <label>BGM</label>
+  <input type="range" id="bgm-vol" min="0" max="100" value="30">
+  <label>音效</label>
+  <input type="range" id="sfx-vol" min="0" max="100" value="50">
+</div>
+
   <div id="textbox">
     <div id="speaker-row">
       <img id="portrait" src="portrait_li.png" alt="">
@@ -136,9 +168,9 @@ const scenes = [
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"辦公室裡只剩你還在整理資料。李翔凱敲了敲門，站在辦公桌側邊，把筆記本翻開。他穿著學校制服，袖口隨意捲到小臂，短黑髮修剪得乾淨。", next:3 },
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師，班上決定要辦咖啡廳。場地跟一些規定，想請老師幫忙確認一下。這些行政表格我不太會填。", next:4 },
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"他手指無意識地在筆記本邊緣敲了敲。", choices:[
-    { text:"好，我去問學務處。用電跟清潔要注意。", affection:2, next:5 },
-    { text:"你們想清楚了？高三事情很多。", affection:0, next:7 },
-    { text:"可以啊，需要我幫忙什麼？", affection:1, next:9 }
+    { text:"好，我去問學務處。用電跟清潔要注意。", affection:10, next:5 },
+    { text:"你們想清楚了？高三事情很多。", affection:10, next:7 },
+    { text:"可以啊，需要我幫忙什麼？", affection:10, next:9 }
   ]},
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"好的，謝謝老師。那我先去問同學誰要負責什麼。有結果的話，麻煩老師再跟我說。", next:11 },
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他點頭，把重點快速抄下，合上筆記本。", next:12 },
@@ -158,9 +190,9 @@ const scenes = [
   { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"在轉彎或拿高處商品時，兩人偶爾會靠得很近。有一次他不小心碰到你的手臂，立刻說了聲「抱歉」，然後繼續往前走。", next:21, isCG:true },
   { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"結帳後，你們提著好幾個紙袋走到外面。天空在短短幾分鐘內暗下來，然後大雨毫無預警地落下。", next:22 },
   { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"紙袋就要破了。", choices:[
-    { text:"先到我家避一下，距離不遠。", affection:2, next:23 },
-    { text:"我們找個地方躲一下。", affection:1, next:25 },
-    { text:"你先回去，袋子我來想辦法。", affection:-1, next:27 }
+    { text:"先到我家避一下，距離不遠。", affection:10, next:23 },
+    { text:"我們找個地方躲一下。", affection:10, next:25 },
+    { text:"你先回去，袋子我來想辦法。", affection:10, next:27 }
   ]},
   { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師家？那……麻煩老師了。", next:29 },
   { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他愣了一下，隨即點頭。", next:29 },
@@ -179,9 +211,9 @@ const scenes = [
   { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"", text:"李翔凱整個人僵住。他下意識用手擋了一下前方，但已經來不及。", next:38, isCG:true },
   { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"李翔凱", text:"老、老師！我還沒好！", next:39, isCG:true },
   { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"", name:"", text:"門被猛地拉上。浴室裡只剩下水聲。", choices:[
-    { text:"（退後一步，沒有說話）", affection:1, next:40 },
-    { text:"……抱歉，我只是想問衣服。", affection:2, next:41 },
-    { text:"（站在原地，沒有反應）", affection:0, next:42 }
+    { text:"（退後一步，沒有說話）", affection:10, next:40 },
+    { text:"……抱歉，我只是想問衣服。", affection:10, next:41 },
+    { text:"（站在原地，沒有反應）", affection:10, next:42 }
   ]},
   { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你退後一步。門內傳來急促的呼吸聲，過了好一陣子才安靜下來。", next:43 },
   { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……我知道。老師先出去。我馬上好。", next:43 },
@@ -203,9 +235,9 @@ const scenes = [
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"", name:"", text:"下午，校園裡到處都是人聲與攤位。班級咖啡廳前排著隊。", next:58 },
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"這杯剛做好的，給你。", next:59, isCG:true, cg:"cg_coffee.png" },
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他把溫度剛好的那杯推過來，手指在杯緣停了一下才放開。", isCG:true, choices:[
-    { text:"謝謝。看起來不錯。", affection:2, next:60 },
-    { text:"班長辛苦了。", affection:1, next:62 },
-    { text:"你們準備得挺好的。", affection:2, next:64 }
+    { text:"謝謝。看起來不錯。", affection:10, next:60 },
+    { text:"班長辛苦了。", affection:10, next:62 },
+    { text:"你們準備得挺好的。", affection:10, next:64 }
   ]},
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"老師也該貢獻點營業額吧。", next:61, isCG:true },
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他開了開玩笑，說完就轉回去忙別的，耳朵卻紅了一點。", next:66, isCG:true },
@@ -216,9 +248,9 @@ const scenes = [
   { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"傍晚時分，攤位陸續收拾。李翔凱換回原本的便服，拿出一個精緻的小盒子。", next:67 },
   { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_gift.png", name:"", text:"他走到你面前，把盒子往前一遞，表情有些不自在，視線沒有完全對上。", next:68, isCG:true, cg:"cg_gift.png" },
   { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"這是班上同學一起討論決定要送給老師的。不要誤會。", isCG:true, choices:[
-    { text:"謝謝。我很喜歡。", affection:3, next:69 },
-    { text:"包裝很好看。沒想到你的手那麼巧。", affection:2, next:71 },
-    { text:"（接過盒子，沒有說話）", affection:1, next:73 }
+    { text:"謝謝。我很喜歡。", affection:10, next:69 },
+    { text:"包裝很好看。沒想到你的手那麼巧。", affection:10, next:71 },
+    { text:"（接過盒子，沒有說話）", affection:10, next:73 }
   ]},
   { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"……老師喜歡就好。", next:70, isCG:true },
   { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他立刻別開視線，耳朵紅了。", next:75 },
@@ -306,6 +338,13 @@ function typeText(fullText, callback) {
   }, 25);
 }
 
+
+function showLove() {
+  const heart = document.getElementById("love-heart");
+  heart.classList.add("show");
+  setTimeout(() => heart.classList.remove("show"), 800);
+}
+
 function showScene(i) {
   if (i >= scenes.length || i < 0) {
     textEl.textContent = "（第一章結束）";
@@ -321,12 +360,15 @@ function showScene(i) {
   setTimeout(() => canClick = true, 350);
 
   const newScene = s.scene || "";
-  if (newScene !== lastScene) {
+  if (newScene !== lastScene && lastScene !== "") {
     bgEl.style.opacity = "0";
     setTimeout(() => {
       bgEl.style.backgroundImage = s.bg || "none";
       bgEl.style.opacity = "1";
-    }, 300);
+    }, 250);
+    lastScene = newScene;
+  } else {
+    bgEl.style.backgroundImage = s.bg || "none";
     lastScene = newScene;
   }
   sceneEl.textContent = newScene;
@@ -361,6 +403,7 @@ function showScene(i) {
           playClick();
           affection += c.affection || 0;
           affEl.textContent = "好感 " + affection;
+          if (c.affection > 0) showLove();
           showScene(c.next);
         };
         choicesEl.appendChild(btn);
@@ -383,7 +426,8 @@ spriteEl.addEventListener("click", (e) => {
 document.getElementById("phone").addEventListener("click", (e) => {
   if (e.target.classList.contains("choice")) return;
   if (e.target === spriteEl) return;
-  if (e.target.id === "menu-btn") return;
+  if (e.target.id === "vol-btn" || e.target.id === "cg-btn" || e.target.id === "log-btn") return;
+  if (document.getElementById("volume-panel").contains(e.target)) return;
   if (!canClick) return;
 
   playClick();
@@ -404,6 +448,7 @@ document.getElementById("phone").addEventListener("click", (e) => {
           playClick();
           affection += c.affection || 0;
           affEl.textContent = "好感 " + affection;
+          if (c.affection > 0) showLove();
           showScene(c.next);
         };
         choicesEl.appendChild(btn);
@@ -473,10 +518,60 @@ document.getElementById("start-btn").onclick = () => {
   document.getElementById("title-screen").classList.add("hidden");
   bgm.volume = 0.3;
   bgm.play().catch(()=>{});
-  showScene(0);
+  
+const volBtn = document.getElementById("vol-btn");
+const volPanel = document.getElementById("volume-panel");
+const bgmVol = document.getElementById("bgm-vol");
+const sfxVol = document.getElementById("sfx-vol");
+
+volBtn.onclick = (e) => {
+  e.stopPropagation();
+  volPanel.classList.toggle("show");
 };
 
-// showScene(0);
+bgmVol.oninput = () => {
+  bgm.volume = bgmVol.value / 100;
+};
+
+sfxVol.oninput = () => {
+  clickSfx.volume = sfxVol.value / 100;
+};
+
+document.getElementById("phone").addEventListener("click", (e) => {
+  if (!volPanel.contains(e.target) && e.target !== volBtn) {
+    volPanel.classList.remove("show");
+  }
+});
+
+showScene(0);
+};
+
+// 
+const volBtn = document.getElementById("vol-btn");
+const volPanel = document.getElementById("volume-panel");
+const bgmVol = document.getElementById("bgm-vol");
+const sfxVol = document.getElementById("sfx-vol");
+
+volBtn.onclick = (e) => {
+  e.stopPropagation();
+  volPanel.classList.toggle("show");
+};
+
+bgmVol.oninput = () => {
+  bgm.volume = bgmVol.value / 100;
+};
+
+sfxVol.oninput = () => {
+  clickSfx.volume = sfxVol.value / 100;
+};
+
+document.getElementById("phone").addEventListener("click", (e) => {
+  if (!volPanel.contains(e.target) && e.target !== volBtn) {
+    volPanel.classList.remove("show");
+  }
+});
+
+showScene(0);
 </script>
 </body>
 </html>
