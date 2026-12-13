@@ -56,10 +56,10 @@ body {
 .choice:active { background: rgba(255,255,255,0.22); }
 #next-hint { text-align: right; font-size: 13px; opacity: 0.4; margin-top: 10px; }
 #gallery, #log {
-  position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 20;
+  position: absolute; inset: 0; background: rgba(0,0,0,0.95); z-index: 100;
   display: none; flex-direction: column; padding: 20px; overflow-y: auto;
 }
-#gallery.show, #log.show { display: flex; }
+#gallery.show, #log.show { display: flex; pointer-events: auto; }
 #gallery h3, #log h3 { margin-bottom: 16px; color: #ffd56a; }
 #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .cg-item { background: #222; border-radius: 12px; overflow: hidden; cursor: pointer; }
@@ -468,9 +468,10 @@ document.getElementById("phone").addEventListener("click", (e) => {
 });
 
 // Menu
-document.getElementById("cg-btn").onclick = openGallery;
-document.getElementById("log-btn").onclick = openLog;
+document.getElementById("cg-btn").onclick = (e) => { e.stopPropagation(); openGallery(); };
+document.getElementById("log-btn").onclick = (e) => { e.stopPropagation(); openLog(); };
 
+document.getElementById("gallery").onclick = (e) => e.stopPropagation();
 function openGallery() {
   const grid = document.getElementById("gallery-grid");
   grid.innerHTML = "";
@@ -495,6 +496,7 @@ function openGallery() {
 }
 function closeGallery() { document.getElementById("gallery").classList.remove("show"); }
 
+document.getElementById("log").onclick = (e) => e.stopPropagation();
 function openLog() {
   const content = document.getElementById("log-content");
   content.innerHTML = dialogueLog.map(l =>
