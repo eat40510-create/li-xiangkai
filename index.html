@@ -44,8 +44,8 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px);
 #textbox.hidden { opacity: 0; pointer-events: none; transform: translateY(30px); }
 #speaker-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 #portrait {
-  width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
-  border: 2px solid rgba(255,213,106,0.6); background: #333;
+  width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: center 10%;
+  border: 2px solid rgba(255,213,106,0.6); background: #444;
 }
 #name { color: #ffd56a; font-weight: 600; font-size: 18px; }
 #text { font-size: 18px; line-height: 1.7; min-height: 80px; }
@@ -64,7 +64,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px);
 #gallery h3, #log h3 { margin-bottom: 16px; color: #ffd56a; }
 #gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .cg-item { background: #222; border-radius: 12px; overflow: hidden; cursor: pointer; }
-.cg-item img { width: 100%; height: 140px; object-fit: cover; }
+.cg-item img { width: 100%; height: 140px; object-fit: cover; object-position: center 20%; }
 .cg-item.locked { opacity: 0.3; filter: grayscale(1); }
 #log-content { flex: 1; overflow-y: auto; font-size: 15px; line-height: 1.8; }
 .log-line { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #333; }
@@ -125,6 +125,48 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: 0;
   }
 }
+
+#date-screen {
+  position: absolute; inset: 0; background: #000; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; letter-spacing: 4px;
+}
+#date-screen.hidden { display: none; }
+
+#ff-indicator {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.7); color: #fff; padding: 8px 16px;
+  border-radius: 20px; font-size: 14px; z-index: 40; display: none;
+}
+#ff-indicator.show { display: block; }
+
+#auto-btn {
+  position: absolute; bottom: 8px; left: 8px; z-index: 15;
+  background: rgba(0,0,0,0.6); color: #fff; border: none;
+  padding: 3px 8px; border-radius: 10px; font-size: 10px; cursor: pointer;
+}
+#auto-btn.active { background: rgba(255,100,100,0.8); }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+.shake { animation: shake 0.5s ease-in-out infinite; }
+
+#phone-overlay {
+  position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
+  width: 180px; height: auto; z-index: 100; opacity: 0;
+  pointer-events: none;
+}
+#phone-overlay.show { opacity: 1; }
+#phone-overlay.fade-out { opacity: 0; transition: opacity 0.4s ease; }
+@keyframes phoneShake {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  25% { transform: translate(-52%, -50%) rotate(-2deg); }
+  75% { transform: translate(-48%, -50%) rotate(2deg); }
+}
+#phone-overlay.shake { animation: phoneShake 0.15s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -135,6 +177,10 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px);
   <button id="start-btn">開始遊戲</button>
 </div>
 
+  <button id="auto-btn">AUTO</button>
+  <img id="phone-overlay" src="cg_phone.png">
+  <div id="ff-indicator">▶▶▶ 3x</div>
+  <div id="date-screen" class="hidden"></div>
   <div id="bg"></div>
   <img id="love-heart" src="love.png" alt="">
   <img id="sprite" src="" alt="">
@@ -183,106 +229,352 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px);
 </audio>
 
 <script>
+
+const characters = {
+  li: { name: "李翔凱", portrait: "portrait_li.png", sprite: "li_sprite_transparent.gif" },
+  wei: { name: "魏以嚴", portrait: "portrait_wei.png", sprite: "wei_sprite.gif" },
+  cao: { name: "曹佑鳴", portrait: "portrait_cao.png", sprite: "cao_sprite.gif" },
+  xu: { name: "許黎洋", portrait: "portrait_xu.png", sprite: "xu_sprite.gif" },
+  npc: { name: "NPC", portrait: "portrait_npc.jpg", sprite: "" }
+};
+
 const scenes = [
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"九月中旬的午後，窗戶半開，海風帶著淡淡的鹹味吹進來。班會進行到校慶攤位討論，幾個同學提議做飲品，最後投票決定辦理「班級咖啡廳」。", next:1 },
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"李翔凱作為班長沒有反對，只是在筆記本上寫下「場地、材料、人力、規定」幾個字。放學後，他拿著筆記本走向辦公室。", next:2 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"辦公室裡只剩你還在整理資料。李翔凱敲了敲門，站在辦公桌側邊，把筆記本翻開。他穿著學校制服，袖口隨意捲到小臂，短黑髮修剪得乾淨。", next:3 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師，班上決定要辦咖啡廳。場地跟一些規定，想請老師幫忙確認一下。這些行政表格我不太會填。", next:4 },
+  // === 校門口 (背影CG) ===
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"陽光有些刺眼。", next:1, cg:"cg_gate.png"  },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"你站在校門口，看著熟悉的校園，過了幾秒才邁步進去。", next:2 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"從今天開始，一個新的身分，一次次新的相遇。", next:3 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"國外的學業已經結束，回臺也有幾個月了。", next:4 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"幾份工作邀約始終躺在信箱裡，沒有回覆。", next:5 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"母親總是嘮叨著「該安定了」。", next:6 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"父親則大多時候只是沉默地看你。", next:7 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"你知道他們其實不會有太多意見，只是希望你能快點有個著落。", next:8 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"未來嘛……工作、情感、婚姻，或是更多更多。", next:9 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"你自己卻像站在霧裡，看不清哪一條路是想走的。", next:10 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"也不知道一旦走了，還能不能回頭。", next:11 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"結果還是答應了。", next:12 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"以老師的身分，暫時回到這座熟悉卻又有些陌生的校園，接手高三的班級。", next:13 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"要停留多久，你還沒有答案。", next:14 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"只是目前也沒有其他地方可去。", next:15 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"至少在這裡，還能再多拖延一點時間，不用立刻給任何人——包括自己。", next:16 },
+  { scene:"校門口", bg:"none", sprite:"cg_gate.png", name:"", text:"一個明確的答覆。", next:17 },
+  // === 9月4日 辦公室 ===
+  { scene:"辦公室", date:"9月4日", showDate:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"教務處老師", text:"陳老師的班就先交給你了。", next:18 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"教務處老師", text:"高三的事之後可以先問魏老師，他比較熟。", next:19 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"教務處老師", text:"別看他是體育老師喔，也很常幫其他老師代課。", next:20 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"教務處老師", text:"尤其是數學課，偶爾還會有學生來問他。", next:21 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"魏以嚴走過來，目光在你身上停了一下。", next:22 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"你是來代陳老師的嗎？", next:23, cg:"cg_wei_first.png"  },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"", text:"你點了點頭。", next:24  },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"", text:"眼前的人短髮、眉眼銳利，表情平淡，看起來有些嚴肅，不太好親近。", next:25  },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"", text:"魏以嚴把一疊資料放到桌上，手指點了點最上面那份。", next:26  },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"這是班級名冊，這是這週的課表。", next:27 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"後面這些是還沒處理完的行政表格。", next:28 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"陳老師產假前有留交接事項，我用筆標過了。", next:29 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"你先看一遍，有看不懂的再問我。", next:30 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"高三事情比較雜，家長聯絡也多。", next:31 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"有些表格有時間限制，不確定的話早點問，別拖到最後。", next:32 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", char:"wei", sprite:"cg_wei_first.png", name:"魏以嚴", text:"我座位在隔壁。有事直接叫我就可以。", next:33 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他說完便回到自己的位置，開始處理自己的事情。", next:34 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"你看著桌上那疊資料，輕輕吐了口氣。", next:35 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"在位置上坐下，一頁頁翻閱。", next:36 },
+  { scene:"辦公室", date:"9月4日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"心裡仍有些茫然，但至少先把眼前能做的事處理完。", next:37 },
+  // === 教室 ===
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"下午第一堂課。你走進教室，學生們逐漸安靜下來。", next:38 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"你站在講台上，在黑板上寫上自己的名字。", next:39 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"簡單說明自己會暫時接手這個班級。", next:40 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"接著你問起班級幹部的事。", next:41 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"既然魏老師之前就在帶這個班，應該已經選好了。", next:42 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"你問他們班長是誰。", next:43 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"有人抬手指了指後排。", next:44 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"一個穿著籃球外套的少年原本靠在椅背上，聽到聲音才抬起頭。", next:45 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"李翔凱", text:"……是我。", next:46 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"", text:"李翔凱。你點了點頭，記下了這個名字。", next:47 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"", text:"之後班上的事，大概會常常找他。", next:48 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"", text:"接著你說明了這週的作業收繳方式與一些班級注意事項。", next:49 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"", text:"說到一半時，目光不經意掃過後排。", next:50 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", char:"li", sprite:"auto", name:"", text:"李翔凱坐在位置上，筆在手指間轉著，看起來有些心不在焉。", next:51 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"下課鈴響。", next:52 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"幾個學生立刻圍上來問剛才沒聽清楚的地方。", next:53 },
+  { scene:"教室", date:"9月4日", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"李翔凱則直接站起身，跟朋友笑著說了幾句，便一起走出教室。", next:54 },
+  // === 家中 ===
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"今天第一天，還順利嗎？", next:55 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"對了，週末的相親我已經幫你約好了。", next:56 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"就在鎮上那間咖啡廳，星期六下午。你記得要去。", next:57 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"這幾年都沒聽到這方面的消息，還以為國外開放的環境會不太一樣。", next:58 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"你夾菜的動作頓了一下。心裡有點煩。", next:59 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"你對女生本來就沒什麼興趣。", next:60 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"在國外這幾年也不是完全沒發生過什麼，只是那些事你從來沒打算跟家裡講。", next:61 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"想到這裡，你自己都覺得有點不好意思，低下頭繼續吃飯。", next:62 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"對方家庭條件也不錯。", next:63 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"母親", text:"就當是認識一個新朋友，去試試看。", next:64 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"父親", text:"你媽也是好意。去一趟也好。", next:65 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"父親", text:"不喜歡再說來不及。", next:66 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"你看著碗裡的飯，有些話在嘴邊轉了轉，最後還是沒說出口。", next:67 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"只是低低地應了一聲。", next:68 },
+  { scene:"家中", date:"9月4日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"你知道再拒絕下去這頓飯只會更難收場。", next:69 },
+  // === 海邊 ===
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"晚上，你一個人走到海邊。", next:70 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"海風很大，遠遠的燈塔燈光一閃一閃。", next:71 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"你看著那個方向，腳步不自覺停下來。", next:72 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"腦中有些空白，好像小時候曾經來過這裡。", next:73 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"但具體是什麼時候、發生過什麼，完全想不起來。", next:74 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"cg_beach.png", name:"", text:"只剩下一種模糊的熟悉感，輕輕地壓在胸口。", next:75, cg:"cg_beach.png"  },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"手機震動了一下。", next:76, shake:true },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"許黎洋", text:"聽說你回來了。", shake:true, next:77 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"許黎洋", text:"週末要不要出來吃個飯？", next:78 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"你看著那行字，海風繼續吹過。", next:79 },
+  { scene:"海邊", date:"9月4日", bg:"url('bg_beach.jpg')", sprite:"", name:"", text:"手指在螢幕上停了停，沒有立刻回覆。", next:80 },
+  // === 9月5日 辦公室 ===
+  { scene:"辦公室", date:"9月5日", showDate:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"早上你處理昨天沒弄完的表格。", next:81 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"看到其中一欄時停下來，盯著看了好一會兒，還是不太確定該怎麼填。", next:82 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"魏以嚴從旁邊走過來，看了一眼你的螢幕。", next:83 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"這欄要填班級代碼，不是學號。", next:84 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"後面那份也一樣，先改過來。", next:85 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"不確定的就問，別自己猜。", next:86 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"高三的資料很多上面都趕著要。", next:87 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"不過你剛來，不熟很正常。", next:88 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"主任那邊會理解的，你也別壓力太大。", next:89 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"……還有沒有其他看不懂的嗎？", next:90 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"有的話現在問。", next:91 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"你順著魏以嚴指的地方把內容改完。", next:92 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他站在旁邊又看了一眼，又回到自己的位置。", next:93 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"明明自己也沒差幾歲，怎麼感覺像是被主管教訓了。", next:94 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"果然多念了幾年書還是不如第一線的實務訓練。", next:95 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"你偷偷在心裡嘀咕著。", next:96 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"一直到中午，你還在座位上整理東西。", next:97 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"忽然看見魏以嚴拿著兩個便當走過來。你愣了一下。", next:98 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"魏以嚴", text:"你還沒吃吧？", next:99 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"魏以嚴把便當遞給你，在你對面坐下。", next:100 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"沒有再解釋為什麼過來。你有些意外。", next:101 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"你們安靜地吃了一陣子。", next:102 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"偶爾你說了些什麼，他會簡單的回應。", next:103 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"就這樣你們有一句沒一句的一起吃飯。", next:104 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", char:"wei", sprite:"auto", name:"", text:"好像又多了解了這個木訥的同事一點。", next:105 },
+  { scene:"辦公室", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"午休時間結束了。", next:106 },
+  // === 籃球場 ===
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"每周五下午固定是社團課。", next:107 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"沒有課的你在校園裡走走，也算是回憶這個曾經的母校。", next:108 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"經過籃球場時，看到有人坐在場邊的長椅上。", next:109 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"李翔凱，他脫掉上衣，白色的球褲，手上抱著一顆籃球。", next:110, cg:"cg_basketball.png"  },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"另一隻手抬起來擦著額頭上的汗，汗水沿著頸側滑下來。", next:111 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"陽光下，他的肩膀與胸口的線條很明顯。", next:112 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"跟昨天在教室裡靠著椅背的樣子完全不一樣。", next:113 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"你站在遠處看了一會兒。", next:114 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"看著他這樣坐在球場邊的樣子，忽然有點懷念自己早已逝去的青春。", next:115 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", char:"li", sprite:"cg_basketball.png", name:"", text:"果然是男高啊……", next:116 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"目光又落回他身上，心裡閃過一絲不該有的感覺。", next:117 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"隨即在心裡吐槽自己：你可是老師啊，怎麼能這樣想。", next:118 },
+  { scene:"籃球場", date:"9月5日", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"在還沒被注意到之前，趕快離開吧。", next:119 },
+  // === 學務處 ===
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"之後你去學務處交資料。", next:120 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"把文件遞過去時，櫃台後的人抬起頭，看了你一下。", next:121 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"學務主任", text:"你是那個……竟然回來當老師了啊。", next:122 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"學務主任", text:"你和許黎洋還有聯絡嗎？", next:123 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"學務主任", text:"我記得以前你們兩個老是黏在一起。", next:124 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"學務主任", text:"他前幾年大學畢業後也回來鎮上了。", next:125 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"學務主任", text:"很常看到他到處跑來跑去。", next:126 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"突如其來的名字讓你不得不陷入回憶。", next:127 },
+  { scene:"學務處", date:"9月5日", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"後來和主任又聊了一會，把資料交完後，便離開了學務處。", next:128 },
+  // === 家中遊戲 ===
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"晚上回到家後，有點無聊。", next:129 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"隨手下載了一款最近廣告打得很兇的線上手遊，想打發時間。", next:130 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"匹配的時候，系統把你跟一位名叫「玻璃清潔劑」的玩家分到同一隊。", next:131 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"對方從頭到尾只用文字聊天，技術很好。", next:132 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"但偶爾冒出的幾個批評讓你有些不爽。", next:133 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"會直接指出你哪裡操作失誤。", next:134 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"但在最後關鍵時刻竟然把整個局面拉回來。", next:135 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"竟然，這樣也能贏？", next:136 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"玻璃清潔劑", text:"要加好友嗎。", next:137 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"玻璃清潔劑", text:"明天再打？", next:138 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"你看著那行字，手指在鍵盤上快速按下同意好友的按鍵。", next:139 },
+  { scene:"家中", date:"9月5日", bg:"url('bg_home.jpg')", sprite:"", name:"", text:"拜託，有大腿誰不抱。", next:140 },
+  // === 9月6日 咖啡廳 ===
+  { scene:"咖啡廳", date:"9月6日", showDate:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"星期六下午，你依照約定來到鎮上那間咖啡廳。", next:141 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"對方已經先到了，是個有些精緻的女生。", next:142 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"從頭到尾幾乎不怎麼說話，只是偶爾點頭或簡短回應。", next:143 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你也沒有太多想聊的，只是有一搭沒一搭地應付著。", next:144 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"就在你心想這場相親大概會就這樣無聊結束時，咖啡廳的門被推開。", next:145 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"一個男生快步走進來，直接走到你們桌前，一把抓住女生的手腕。", next:146 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"男生", text:"你在幹什麼？", next:147 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"男生", text:"這個男的是誰？？", next:148 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"男生", text:"手機也不接！", next:149 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"他聲音很大，店裡其他客人都看了過來。", next:150 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"女生低著頭，沒有說話。你愣在原地，完全不知道該怎麼反應。", next:151 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"這時，一個戴眼鏡的年輕人從吧台後面走出來，語氣平靜地開口。", next:152 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"曹佑鳴", text:"不好意思，請不要在店裡大聲喧嘩。", next:153 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"曹佑鳴", text:"如果有私人問題，可以到外面解決。", next:154 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"男生看了他一眼，又瞪了女生一眼，最後扯著她離開了。", next:155 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"門關上後，店裡安靜下來。", next:156 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你還坐在位置上，有些不知道該做什麼。", next:157 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"過了一會兒，曹佑鳴端著托盤走過來。", next:158 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"", text:"托盤上放著一杯咖啡，另一手則拿著一杯草莓聖代。", next:159, cg:"cg_sundae.png"  },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"", text:"上面有香草冰淇淋和鮮奶油。", next:160 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"", text:"他把東西放到你桌上，嘴角帶著淡淡的笑。", next:161 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"曹佑鳴", text:"剛才的事還好嗎？", next:162 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"曹佑鳴", text:"這個請你。算是一點心意。", next:163 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"曹佑鳴", text:"這種事也不是第一次了。", next:164 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"cg_sundae.png", name:"曹佑鳴", text:"偶爾會有一些奇怪的客人，算是這個小鎮令人頭痛的風景吧。", next:165 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你看著他手上看起來格外美味的草莓聖代，有些意外。", next:166 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"", text:"他穿著淺色的上衣，外面繫著深藍色的圍裙。", next:167 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"", text:"頭髮軟軟的，戴著細框眼鏡，看起來很溫和。", next:168 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你連忙搖頭，說不用了，又認真地道謝。", next:169 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"如果沒有他出面，你真的不知道該怎麼辦。", next:170 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"曹佑鳴", text:"沒關係，都已經做好了。", next:171 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"曹佑鳴", text:"你就吃吧，不吃也是浪費。", next:172 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"他語氣輕鬆，但態度很堅持。", next:173 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你想了想，這份好意還是接下。", next:174 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你們簡單的自我介紹，意外的合得來。", next:175 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你們約好之後有空一起吃飯，當作是道謝。", next:176 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", char:"cao", sprite:"auto", name:"曹佑鳴", text:"好啊。那我把聯絡方式留給你。", next:177 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"他在一張小紙上寫下號碼，推到你面前。", next:178 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你收好後，他便回到吧台後面。", next:179 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你看著桌上的聖代，拿起湯匙挖了一口。", next:180 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"甜味在嘴裡化開。", next:181 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"你忽然覺得今天雖然荒謬，但至少結局沒有那麼糟。", next:182 },
+  { scene:"咖啡廳", date:"9月6日", bg:"url('bg_cafe.jpg')", sprite:"", name:"", text:"「曹佑鳴」啊……真是個好聽的名字。", next:183 },
+  // === 9月7日 餐廳 ===
+  { scene:"餐廳", date:"9月7日", showDate:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"晚上你依約來到許黎洋說的那間餐廳。", next:184 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"店裡人很多，空間有些擁擠，桌椅排得緊。", next:185 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"環境算不上高級，但幾乎每桌都坐滿了人。", next:186 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"看起來是這幾年才開始經營、卻已經在當地十分有名的小店。", next:187 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"你們進門時，老闆娘一眼就看到許黎洋，笑著大聲招呼。", next:188 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"老闆娘", text:"黎洋來啦！", next:189 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"老闆娘", text:"今天帶沒見過的朋友啊？", next:190 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"老闆娘", text:"裡面還有位子，我幫你們安排。", next:191 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"老闆娘邊說邊熟練地帶你們入座，還寒暄了幾句。", next:192 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"許黎洋也自然地回應，看起來跟這裡的人很熟。", next:193 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"auto", name:"", text:"坐下後，你才仔細看清楚他。", next:194 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"", text:"新染的金髮有些凌亂，和過去一樣翠綠的眼睛，嘴角帶著一點笑。", next:195  },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"", text:"他穿著一件橘色的T恤，上面印著一隻海龜，還有一些小蝴蝶結的圖案。", next:196, cg:"cg_xu.png"  },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"", text:"桌上已經開始煮壽喜燒，熱氣往上冒。", next:197 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"", text:"他拿著筷子夾起一片肉。", next:198 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"這件衣服是我自己做的。", next:199 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"海龜的圖案也是我畫的，還不賴吧？", next:200 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"我這該死的美術天賦。", next:201 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"我大學讀的是海洋科學。", next:202 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"剛畢業就回來了。", next:203 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"現在在鎮上接一些保育相關的案子。", next:204 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"導覽、調查、計畫……什麼都做。", next:205 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"就好像有一種使命感吧。", next:206 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"cg_xu.png", name:"許黎洋", text:"需要我出來做些什麼……", next:207 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"他說得有些得意，你看了看那件衣服，懶得吐槽他。", next:208 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"你們沒有說太多高中時的事。", next:209 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"也只是簡單分享自己在國外念書的經歷，以及暫時回來母校當老師。", next:210 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"他點點頭，就好像他早就知道了，也沒有多問。", next:211 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"只是繼續說了幾句現在工作上的狀況，和關心一下你爸媽。", next:212 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"看著眼前這個金髮、說話大辣辣，彷彿地頭蛇的許黎洋，你忽然有點恍惚。", next:213 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"這個小鎮其實也變了很多，而他變得更多。", next:214 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"雖然這樣很好，心裡卻又有些複雜。", next:215 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"眼前的人，已經不是自己曾經熟悉的那個許黎洋了。", next:216 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"auto", name:"許黎洋", text:"對了，既然回來了。", next:217 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", char:"xu", sprite:"auto", name:"許黎洋", text:"以後要常聯絡喔。", next:218 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"離開時你看著他的背影。", next:219 },
+  { scene:"餐廳", date:"9月7日", bg:"url('bg_restaurant.jpg')", sprite:"", name:"", text:"沒想到的是，這次重逢，和你想像中不太一樣。", next:220 },
+  // === 李翔凱故事開始 ===
+
+  
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"九月中旬的午後，窗戶半開，海風帶著淡淡的鹹味吹進來。班會進行到校慶攤位討論，幾個同學提議做飲品，最後投票決定辦理「班級咖啡廳」。", next:221 },
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"李翔凱作為班長沒有反對，只是在筆記本上寫下「場地、材料、人力、規定」幾個字。放學後，他拿著筆記本走向辦公室。", next:222 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"辦公室裡只剩你還在整理資料。李翔凱敲了敲門，站在辦公桌側邊，把筆記本翻開。他穿著學校制服，袖口隨意捲到小臂，短黑髮修剪得乾淨。", next:223 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師，班上決定要辦咖啡廳。場地跟一些規定，想請老師幫忙確認一下。這些行政表格我不太會填。", next:224 },
   { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"他手指無意識地在筆記本邊緣敲了敲。", choices:[
-    { text:"好，我去問學務處。用電跟清潔要注意。", affection:10, next:5 },
-    { text:"你們想清楚了？高三事情很多。", affection:10, next:7 },
-    { text:"可以啊，需要我幫忙什麼？", affection:10, next:9 }
+    { text:"好，我去問學務處。用電跟清潔要注意。", affection:10, next:225 },
+    { text:"你們想清楚了？高三事情很多。", affection:10, next:227 },
+    { text:"可以啊，需要我幫忙什麼？", affection:10, next:229 }
   ]},
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"好的，謝謝老師。那我先去問同學誰要負責什麼。有結果的話，麻煩老師再跟我說。", next:11 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他點頭，把重點快速抄下，合上筆記本。", next:12 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"想清楚了。大家投票決定的。只是來請老師幫忙看一下場地的事。", next:8 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他語氣比剛才低了一點，手指在筆記本上停了一下。", next:12 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"場地申請跟一些規定。其他的我們自己處理。有結果的話，再麻煩老師跟我說。", next:10 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他說完就合上筆記本。", next:12 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他點頭，把重點快速抄下，合上筆記本。", next:12 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"接下來的十幾天，他幾乎每天下課都會出現。有時拿著填到一半的場地申請表，有時報告分組進度，有時只是確認可不可以借用咖啡機。", next:13 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"每次他都站在辦公桌旁邊把事情說完，筆記本上的字寫得工整，進度也推得很快。", next:14 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"有一次他到達時，魏以嚴正好站在你桌邊。李翔凱在門口等了一下，等魏以嚴離開後才走進。", next:15 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"這張表的這欄我上次填錯了，想請老師看一下。", next:16 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"他說完就把話題轉回正事，手指把筆轉得比平常稍快一些。", next:17 },
-  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"買材料的日子訂在星期六。班上原本有人要一起去，但臨時有人有事，李翔凱傳訊息問你方不方便陪他去一趟。", next:18 },
-  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"你們約在量販店入口。他換了便服：白色短袖T恤，搭配綠色短褲。", next:19, isCG:true, cg:"cg_shopping.png" },
-  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"你們推著購物車按照清單拿東西。李翔凱會把同類型的商品拿起來仔細比較價格與容量，算完之後才放進車裡。", next:20, isCG:true },
-  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"在轉彎或拿高處商品時，兩人偶爾會靠得很近。有一次他不小心碰到你的手臂，立刻說了聲「抱歉」，然後繼續往前走。", next:21, isCG:true },
-  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"結帳後，你們提著好幾個紙袋走到外面。天空在短短幾分鐘內暗下來，然後大雨毫無預警地落下。", next:22 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"好的，謝謝老師。那我先去問同學誰要負責什麼。有結果的話，麻煩老師再跟我說。", next:231 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他點頭，把重點快速抄下，合上筆記本。", next:232 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"想清楚了。大家投票決定的。只是來請老師幫忙看一下場地的事。", next:228 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他語氣比剛才低了一點，手指在筆記本上停了一下。", next:232 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"場地申請跟一些規定。其他的我們自己處理。有結果的話，再麻煩老師跟我說。", next:230 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他說完就合上筆記本。", next:232 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他點頭，把重點快速抄下，合上筆記本。", next:232 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"接下來的十幾天，他幾乎每天下課都會出現。有時拿著填到一半的場地申請表，有時報告分組進度，有時只是確認可不可以借用咖啡機。", next:233 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"每次他都站在辦公桌旁邊把事情說完，筆記本上的字寫得工整，進度也推得很快。", next:234 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"有一次他到達時，魏以嚴正好站在你桌邊。李翔凱在門口等了一下，等魏以嚴離開後才走進。", next:235 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"這張表的這欄我上次填錯了，想請老師看一下。", next:236 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"他說完就把話題轉回正事，手指把筆轉得比平常稍快一些。", next:237 },
+  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"買材料的日子訂在星期六。班上原本有人要一起去，但臨時有人有事，李翔凱傳訊息問你方不方便陪他去一趟。", next:238 },
+  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"你們約在量販店入口。他換了便服：白色短袖T恤，搭配綠色短褲。", next:239, isCG:true, cg:"cg_shopping.png" },
+  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"你們推著購物車按照清單拿東西。李翔凱會把同類型的商品拿起來仔細比較價格與容量，算完之後才放進車裡。", next:240, isCG:true },
+  { scene:"量販店", bg:"url('bg_store.jpg')", sprite:"cg_shopping.png", name:"", text:"在轉彎或拿高處商品時，兩人偶爾會靠得很近。有一次他不小心碰到你的手臂，立刻說了聲「抱歉」，然後繼續往前走。", next:241, isCG:true },
+  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"", text:"結帳後，你們提著好幾個紙袋走到外面。天空在短短幾分鐘內暗下來，然後大雨毫無預警地落下。", next:242 },
   { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"紙袋就要破了。", choices:[
-    { text:"先到我家避一下，距離不遠。", affection:10, next:23 },
-    { text:"我們找個地方躲一下。", affection:10, next:25 },
-    { text:"你先回去，袋子我來想辦法。", affection:10, next:27 }
+    { text:"先到我家避一下，距離不遠。", affection:10, next:243 },
+    { text:"我們找個地方躲一下。", affection:10, next:245 },
+    { text:"你先回去，袋子我來想辦法。", affection:10, next:247 }
   ]},
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師家？那……麻煩老師了。", next:29 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他愣了一下，隨即點頭。", next:29 },
-  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"附近好像沒有什麼地方……老師決定就好。", next:26 },
-  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"", name:"", text:"他皺了下眉，看著手上的袋子。你們在附近找了一陣子，最後還是決定去你家。", next:29 },
-  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"不行。袋子那麼多，老師一個人怎麼拿。材料是班上的，我應該一起處理。", next:28 },
-  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"", name:"", text:"他說完就不好意思看著你。最後你們還是決定一起去你家避雨。", next:29 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_wet.png", name:"", text:"你們淋著雨跑進去，衣服都濕了大半。李翔凱的白色T恤貼在身上，濕透的布料透出底下的膚色。", next:30, isCG:true, cg:"cg_wet.png" },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_wet.png", name:"", text:"你看著他低頭整理袋子的樣子，視線不自覺停在他貼著衣服的胸口與腰側。", next:31, isCG:true },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你讓全身溼透的李翔凱先去洗澡，拿了一條乾毛巾走過去。", next:32 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_topless.png", name:"", text:"「先穿我的吧，雖然尺寸可能不太合。」", next:33, isCG:true, cg:"cg_topless.png" },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……謝謝老師。", next:34 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他接過東西，走進浴室，把門帶上，但沒有完全鎖死。", next:35 },
-  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"", name:"", text:"過了一陣子，浴室門因為蒸氣的影響被推開了一條縫。", next:36 },
-  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"", text:"水還在流。他站在蓮蓬頭下，肩膀、胸口、腰腹的線條一覽無遺。", next:37, isCG:true, cg:"cg_nude.png" },
-  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"", text:"李翔凱整個人僵住。他下意識用手擋了一下前方，但已經來不及。", next:38, isCG:true },
-  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"李翔凱", text:"老、老師！我還沒好！", next:39, isCG:true },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"老師家？那……麻煩老師了。", next:249 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他愣了一下，隨即點頭。", next:249 },
+  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"附近好像沒有什麼地方……老師決定就好。", next:246 },
+  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"", name:"", text:"他皺了下眉，看著手上的袋子。你們在附近找了一陣子，最後還是決定去你家。", next:249 },
+  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"不行。袋子那麼多，老師一個人怎麼拿。材料是班上的，我應該一起處理。", next:248 },
+  { scene:"街道", bg:"url('bg_rain.jpg')", sprite:"", name:"", text:"他說完就不好意思看著你。最後你們還是決定一起去你家避雨。", next:249 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_wet.png", name:"", text:"你們淋著雨跑進去，衣服都濕了大半。李翔凱的白色T恤貼在身上，濕透的布料透出底下的膚色。", next:250, isCG:true, cg:"cg_wet.png" },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_wet.png", name:"", text:"你看著他低頭整理袋子的樣子，視線不自覺停在他貼著衣服的胸口與腰側。", next:251, isCG:true },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你讓全身溼透的李翔凱先去洗澡，拿了一條乾毛巾走過去。", next:252 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_topless.png", name:"", text:"「先穿我的吧，雖然尺寸可能不太合。」", next:253, isCG:true, cg:"cg_topless.png" },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……謝謝老師。", next:254 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他接過東西，走進浴室，把門帶上，但沒有完全鎖死。", next:255 },
+  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"", name:"", text:"過了一陣子，浴室門因為蒸氣的影響被推開了一條縫。", next:256 },
+  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"", text:"水還在流。他站在蓮蓬頭下，肩膀、胸口、腰腹的線條一覽無遺。", next:257, isCG:true, cg:"cg_nude.png" },
+  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"", text:"李翔凱整個人僵住。他下意識用手擋了一下前方，但已經來不及。", next:258, isCG:true },
+  { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"cg_nude.png", name:"李翔凱", text:"老、老師！我還沒好！", next:259, isCG:true },
   { scene:"浴室", bg:"url('bg_bathroom.jpg')", sprite:"", name:"", text:"門被猛地拉上。浴室裡只剩下水聲。", choices:[
-    { text:"（退後一步，沒有說話）", affection:10, next:40 },
-    { text:"……抱歉，我只是想問衣服。", affection:10, next:41 },
-    { text:"（站在原地，沒有反應）", affection:10, next:42 }
+    { text:"（退後一步，沒有說話）", affection:10, next:260 },
+    { text:"……抱歉，我只是想問衣服。", affection:10, next:261 },
+    { text:"（站在原地，沒有反應）", affection:10, next:262 }
   ]},
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你退後一步。門內傳來急促的呼吸聲，過了好一陣子才安靜下來。", next:43 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……我知道。老師先出去。我馬上好。", next:43 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你站在原地。門被拉上後，裡面安靜了幾秒。", next:43 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_afterbath.png", name:"", text:"過了一會兒，李翔凱走出來。他換上你給的衣服，坐在沙發邊緣。", next:44, isCG:true, cg:"cg_afterbath.png" },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_afterbath.png", name:"", text:"他坐在那裡，手指無意識地轉著水杯。剛才被看見的畫面還留在腦中。", next:45, isCG:true },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……門沒關好。抱歉。", next:46 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他說完就不再說話。雨勢減弱後，他幾乎是立刻站起來。", next:47 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"雨好像變小了，那我今天先回去了。衣服我會洗好再還老師。", next:48 },
-  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他說完就快步離開。", next:49 },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"cg_return.png", name:"", text:"接下來的幾天，他仍然會找你討論進度。還衣服的時候，他把衣物放在辦公桌上。", next:50, isCG:true, cg:"cg_return.png" },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"cg_return.png", name:"李翔凱", text:"老師……衣服……", next:51, isCG:true },
-  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他停了一下，視線沒有對上你。說完就想走，最後還是離開了。", next:52 },
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"借用的空教室裡已經排好桌椅，窗戶全開。李翔凱穿著圍裙，忙著搬桌子。", next:53 },
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_decorate.png", name:"", text:"你過來幫忙把一張海報對齊時，他站在旁邊看了你一眼，立刻轉頭大聲叫同學過來搬桌子。", next:54, isCG:true, cg:"cg_decorate.png" },
-  { scene:"籃球場", bg:"url('bg_court.jpg')", sprite:"", name:"", text:"今天是校慶。早上是運動會，操場與籃球場都擠滿了人。", next:55 },
-  { scene:"籃球場", bg:"url('bg_court.jpg')", sprite:"cg_basketball.png", name:"", text:"李翔凱坐在場邊的長椅上，脫掉上衣，手上抱著一顆籃球，另一隻手擦著額頭上的汗。", next:56, isCG:true, cg:"cg_basketball.png" },
-  { scene:"籃球場", bg:"url('bg_court.jpg')", sprite:"cg_basketball.png", name:"", text:"你站在遠處看了一會兒，視線不自覺停在他身上。心裡閃過一絲不該有的感覺。", next:57, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"", name:"", text:"下午，校園裡到處都是人聲與攤位。班級咖啡廳前排著隊。", next:58 },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"這杯剛做好的，給你。", next:59, isCG:true, cg:"cg_coffee.png" },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你退後一步。門內傳來急促的呼吸聲，過了好一陣子才安靜下來。", next:263 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……我知道。老師先出去。我馬上好。", next:263 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"你站在原地。門被拉上後，裡面安靜了幾秒。", next:263 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_afterbath.png", name:"", text:"過了一會兒，李翔凱走出來。他換上你給的衣服，坐在沙發邊緣。", next:264, isCG:true, cg:"cg_afterbath.png" },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"cg_afterbath.png", name:"", text:"他坐在那裡，手指無意識地轉著水杯。剛才被看見的畫面還留在腦中。", next:265, isCG:true },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"……門沒關好。抱歉。", next:266 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他說完就不再說話。雨勢減弱後，他幾乎是立刻站起來。", next:267 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"li_sprite_transparent.gif", name:"李翔凱", text:"雨好像變小了，那我今天先回去了。衣服我會洗好再還老師。", next:268 },
+  { scene:"房間", bg:"url('bg_room.jpg')", sprite:"", name:"", text:"他說完就快步離開。", next:269 },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"cg_return.png", name:"", text:"接下來的幾天，他仍然會找你討論進度。還衣服的時候，他把衣物放在辦公桌上。", next:270, isCG:true, cg:"cg_return.png" },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"cg_return.png", name:"李翔凱", text:"老師……衣服……", next:271, isCG:true },
+  { scene:"辦公室", bg:"url('bg_office.jpg')", sprite:"", name:"", text:"他停了一下，視線沒有對上你。說完就想走，最後還是離開了。", next:272 },
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"借用的空教室裡已經排好桌椅，窗戶全開。李翔凱穿著圍裙，忙著搬桌子。", next:273 },
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_decorate.png", name:"", text:"你過來幫忙把一張海報對齊時，他站在旁邊看了你一眼，立刻轉頭大聲叫同學過來搬桌子。", next:275, isCG:true, cg:"cg_decorate.png" },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"", name:"", text:"今天是校慶，校園裡到處都是人聲與攤位。班級咖啡廳前排著隊，李翔凱圍著深藍色圍裙站在咖啡機後面，額前有些汗。", next:278 },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"這杯剛做好的，給你。", next:279, isCG:true, cg:"cg_coffee.png" },
   { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他把溫度剛好的那杯推過來，手指在杯緣停了一下才放開。", isCG:true, choices:[
-    { text:"謝謝。看起來不錯。", affection:10, next:60 },
-    { text:"班長辛苦了。", affection:10, next:62 },
-    { text:"你們準備得挺好的。", affection:10, next:64 }
+    { text:"謝謝。看起來不錯。", affection:10, next:280 },
+    { text:"班長辛苦了。", affection:10, next:282 },
+    { text:"你們準備得挺好的。", affection:10, next:284 }
   ]},
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"老師也該貢獻點營業額吧。", next:61, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他開了開玩笑，說完就轉回去忙別的，耳朵卻紅了一點。", next:66, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"我……老師你也辛苦了。", next:63, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他低頭看了一眼杯子，語氣比剛才低了一點。", next:66, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"還好。大家一起弄的。我沒有做很多。", next:65, isCG:true },
-  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他說完就去招呼下一位客人，手指在圍裙邊緣擦了一下。", next:66, isCG:true },
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"傍晚時分，攤位陸續收拾。李翔凱換回原本的便服，拿出一個精緻的小盒子。", next:67 },
-  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_gift.png", name:"", text:"他走到你面前，把盒子往前一遞，表情有些不自在，視線沒有完全對上。", next:68, isCG:true, cg:"cg_gift.png" },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"老師也該貢獻點營業額吧。", next:281, isCG:true },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他開了開玩笑，說完就轉回去忙別的，耳朵卻紅了一點。", next:286, isCG:true },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"我……老師你也辛苦了。", next:283, isCG:true },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他低頭看了一眼杯子，語氣比剛才低了一點。", next:286, isCG:true },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"李翔凱", text:"還好。大家一起弄的。我沒有做很多。", next:285, isCG:true },
+  { scene:"校慶攤位", bg:"url('bg_festival.jpg')", sprite:"cg_coffee.png", name:"", text:"他說完就去招呼下一位客人，手指在圍裙邊緣擦了一下。", next:286, isCG:true },
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"", name:"", text:"傍晚時分，攤位陸續收拾。李翔凱換回原本的便服，拿出一個精緻的小盒子。", next:284 },
+  { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_gift.png", name:"", text:"他走到你面前，把盒子往前一遞，表情有些不自在，視線沒有完全對上。", next:288, isCG:true, cg:"cg_gift.png" },
   { scene:"教室", bg:"url('bg_classroom.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"這是班上同學一起討論決定要送給老師的。不要誤會。", isCG:true, choices:[
-    { text:"謝謝。我很喜歡。", affection:10, next:69 },
-    { text:"包裝很好看。沒想到你的手那麼巧。", affection:10, next:71 },
-    { text:"（接過盒子，沒有說話）", affection:10, next:73 }
+    { text:"謝謝。我很喜歡。", affection:10, next:289 },
+    { text:"包裝很好看。沒想到你的手那麼巧。", affection:10, next:291 },
+    { text:"（接過盒子，沒有說話）", affection:10, next:293 }
   ]},
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"……老師喜歡就好。", next:70, isCG:true },
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他立刻別開視線，耳朵紅了。", next:75 },
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"我……才沒有。", next:72, isCG:true },
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他說完就把背包帶往肩上一甩，耳朵紅得更明顯了。", next:75 },
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"你接過盒子。李翔凱等了一下，見你沒有說話，耳朵紅了。", next:74 },
-  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"……我先走了。", next:75, isCG:true },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"……老師喜歡就好。", next:290, isCG:true },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他立刻別開視線，耳朵紅了。", next:295 },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"我……才沒有。", next:292, isCG:true },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他說完就把背包帶往肩上一甩，耳朵紅得更明顯了。", next:295 },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"你接過盒子。李翔凱等了一下，見你沒有說話，耳朵紅了。", next:294 },
+  { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"cg_gift.png", name:"李翔凱", text:"……我先走了。", next:295, isCG:true },
   { scene:"走廊", bg:"url('bg_corridor.jpg')", sprite:"", name:"", text:"他把背包帶往肩上一甩，快步往走廊方向走。" }
+
 ];
 
 const cgList = [
+  { id:"cg_gate.png", name:"校門口" },
+  { id:"cg_wei_first.png", name:"初見魏以嚴" },
+  { id:"cg_basketball.png", name:"籃球場" },
+  { id:"cg_sundae.png", name:"草莓聖代" },
+  { id:"cg_xu.png", name:"許黎洋" },
   { id:"cg_shopping.png", name:"採買" },
   { id:"cg_wet.png", name:"衣服濕了" },
   { id:"cg_topless.png", name:"上裸" },
@@ -290,7 +582,6 @@ const cgList = [
   { id:"cg_afterbath.png", name:"洗完澡" },
   { id:"cg_return.png", name:"還衣服" },
   { id:"cg_decorate.png", name:"布置教室" },
-  { id:"cg_basketball.png", name:"籃球場" },
   { id:"cg_coffee.png", name:"遞咖啡" },
   { id:"cg_gift.png", name:"送禮物" }
 ];
@@ -366,6 +657,56 @@ function showLove() {
   setTimeout(() => heart.classList.remove("show"), 800);
 }
 
+function showDateScreen(date, callback) {
+  const ds = document.getElementById("date-screen");
+  ds.textContent = date;
+  ds.classList.remove("hidden");
+  ds.style.pointerEvents = "auto";
+  ds.onclick = (e) => e.stopPropagation();
+  setTimeout(() => {
+    ds.classList.add("hidden");
+    ds.style.pointerEvents = "none";
+    ds.onclick = null;
+    if (callback) callback();
+  }, 1500);
+}
+
+
+
+function triggerShake() {
+  console.log('triggerShake called');
+  const overlay = document.getElementById('phone-overlay');
+  console.log('overlay:', overlay);
+  overlay.src = 'cg_phone.png';
+  overlay.classList.remove('fade-out');
+  overlay.classList.add('show', 'shake');
+  try {
+    const vibeSound = new Audio('sfx_vibrate.mp3');
+    vibeSound.volume = 1.0;
+    vibeSound.play();
+  } catch(e) {}
+  setTimeout(() => {
+    overlay.classList.add('fade-out');
+    setTimeout(() => {
+      overlay.classList.remove('show', 'shake', 'fade-out');
+    }, 400);
+  }, 1800);
+}
+
+function next() {
+  const s = scenes[index];
+  if (!s) return;
+  if (typing) {
+    clearInterval(typeTimer);
+    typing = false;
+    textEl.textContent = s.text;
+    return;
+  }
+  if (!s.choices) {
+    showScene(s.next !== undefined ? s.next : index + 1);
+  }
+}
+
 function showScene(i) {
   if (i >= scenes.length || i < 0) {
     textEl.textContent = "（第一章結束）";
@@ -375,6 +716,19 @@ function showScene(i) {
   }
   const s = scenes[i];
   index = i;
+  if (s.showDate) {
+    const dateToShow = s.showDate;
+    s.showDate = null;
+    showDateScreen(dateToShow, () => {
+      renderScene(i);
+    });
+    return;
+  }
+  renderScene(i);
+}
+
+function renderScene(i) {
+  const s = scenes[i];
   textHidden = false;
   textboxEl.classList.remove("hidden");
   canClick = false;
@@ -392,13 +746,14 @@ function showScene(i) {
     bgEl.style.backgroundImage = s.bg || "none";
     lastScene = newScene;
   }
-  sceneEl.textContent = newScene;
+  sceneEl.textContent = (s.date || "") + " " + newScene;
   bgEl.style.backgroundColor = "#1a1a1a";
 
+  if (s.shake) triggerShake();
   if (s.sprite) {
     spriteEl.src = s.sprite;
     spriteEl.style.opacity = "1";
-    if (s.isCG) {
+  if (s.isCG) {
       spriteEl.classList.add("cg-mode");
     } else {
       spriteEl.classList.remove("cg-mode");
@@ -409,9 +764,17 @@ function showScene(i) {
     spriteEl.classList.remove("cg-mode");
   }
 
+  let char = characters.npc;
+  if (s.char && characters[s.char]) char = characters[s.char];
+  else if (s.name === "李翔凱") char = characters.li;
+  else if (s.name === "魏以嚴") char = characters.wei;
+  else if (s.name === "曹佑鳴") char = characters.cao;
+  else if (s.name === "許黎洋") char = characters.xu;
   nameEl.textContent = s.name || "";
   nameEl.style.display = s.name ? "block" : "none";
+  portraitEl.src = char.portrait;
   portraitEl.style.display = s.name ? "block" : "none";
+  if (s.sprite === "auto") spriteEl.src = char.sprite;
   choicesEl.innerHTML = "";
 
   dialogueLog.push({ name: s.name || "旁白", text: s.text });
@@ -583,6 +946,67 @@ if (window.innerWidth <= 768) {
   window.visualViewport && window.visualViewport.addEventListener('resize', fixMobile);
 }
 
+
+let ffTimer = null;
+let ffInterval = null;
+let isFastForward = false;
+
+document.addEventListener('mousedown', startFF);
+document.addEventListener('touchstart', startFF);
+document.addEventListener('mouseup', stopFF);
+document.addEventListener('touchend', stopFF);
+document.addEventListener('mouseleave', stopFF);
+
+function startFF(e) {
+  if (e.target.closest('#choices') || e.target.closest('#date-screen')) return;
+  ffTimer = setTimeout(() => {
+    isFastForward = true;
+    document.getElementById('ff-indicator').classList.add('show');
+    ffInterval = setInterval(() => {
+      if (isFastForward && !scenes[index]?.choices) next();
+    }, 200);
+  }, 400);
+}
+
+function stopFF() {
+  clearTimeout(ffTimer);
+  clearInterval(ffInterval);
+  isFastForward = false;
+  document.getElementById('ff-indicator').classList.remove('show');
+}
+
+
+let autoPlay = false;
+let autoTimer = null;
+
+document.getElementById('auto-btn').onclick = (e) => {
+  e.stopPropagation();
+  autoPlay = !autoPlay;
+  document.getElementById('auto-btn').classList.toggle('active', autoPlay);
+  document.getElementById('auto-btn').textContent = autoPlay ? 'AUTO ●' : 'AUTO';
+  if (autoPlay) startAuto();
+  else stopAuto();
+};
+
+function startAuto() {
+  if (!autoPlay) return;
+  const s = scenes[index];
+  if (s && s.choices) { stopAuto(); return; }
+  autoTimer = setTimeout(() => {
+    if (autoPlay && !scenes[index]?.choices) {
+      next();
+      startAuto();
+    }
+  }, 2500);
+}
+
+function stopAuto() {
+  clearTimeout(autoTimer);
+  autoPlay = false;
+  document.getElementById('auto-btn').classList.remove('active');
+  document.getElementById('auto-btn').textContent = 'AUTO';
+}
+
 showScene(0);
 };
 
@@ -620,6 +1044,67 @@ if (window.innerWidth <= 768) {
   }
   fixMobile();
   window.visualViewport && window.visualViewport.addEventListener('resize', fixMobile);
+}
+
+
+let ffTimer = null;
+let ffInterval = null;
+let isFastForward = false;
+
+document.addEventListener('mousedown', startFF);
+document.addEventListener('touchstart', startFF);
+document.addEventListener('mouseup', stopFF);
+document.addEventListener('touchend', stopFF);
+document.addEventListener('mouseleave', stopFF);
+
+function startFF(e) {
+  if (e.target.closest('#choices') || e.target.closest('#date-screen')) return;
+  ffTimer = setTimeout(() => {
+    isFastForward = true;
+    document.getElementById('ff-indicator').classList.add('show');
+    ffInterval = setInterval(() => {
+      if (isFastForward && !scenes[index]?.choices) next();
+    }, 200);
+  }, 400);
+}
+
+function stopFF() {
+  clearTimeout(ffTimer);
+  clearInterval(ffInterval);
+  isFastForward = false;
+  document.getElementById('ff-indicator').classList.remove('show');
+}
+
+
+let autoPlay = false;
+let autoTimer = null;
+
+document.getElementById('auto-btn').onclick = (e) => {
+  e.stopPropagation();
+  autoPlay = !autoPlay;
+  document.getElementById('auto-btn').classList.toggle('active', autoPlay);
+  document.getElementById('auto-btn').textContent = autoPlay ? 'AUTO ●' : 'AUTO';
+  if (autoPlay) startAuto();
+  else stopAuto();
+};
+
+function startAuto() {
+  if (!autoPlay) return;
+  const s = scenes[index];
+  if (s && s.choices) { stopAuto(); return; }
+  autoTimer = setTimeout(() => {
+    if (autoPlay && !scenes[index]?.choices) {
+      next();
+      startAuto();
+    }
+  }, 2500);
+}
+
+function stopAuto() {
+  clearTimeout(autoTimer);
+  autoPlay = false;
+  document.getElementById('auto-btn').classList.remove('active');
+  document.getElementById('auto-btn').textContent = 'AUTO';
 }
 
 showScene(0);
