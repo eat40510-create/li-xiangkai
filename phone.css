@@ -1,0 +1,701 @@
+#game-phone{
+    --ink:#17323f; --ink-soft:#5a7482; --paper:#f4f9f8; --surface:#ffffff;
+    --line:#dce9e7; --sea:#0e7c86; --sea-deep:#0a4f63; --coral:#ff7a59;
+    --sand:#f6c177; --bubble-me:#8fe3c0; --bubble-me-ink:#123c2e;
+    --chat-bg:#b8d8dc; --shadow:0 24px 60px rgba(4,38,52,.45);
+    --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+@media (prefers-color-scheme: dark){
+#game-phone{
+      --ink:#e8f3f2; --ink-soft:#9db8bc; --paper:#10242e; --surface:#1a323e;
+      --line:#2a4754; --bubble-me:#1f7a5c; --bubble-me-ink:#eafff5; --chat-bg:#16323d;
+    }
+}
+#game-phone *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#game-phone button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+#game-phone button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+#game-phone .stage{height:100dvh;display:flex;align-items:center;justify-content:center;gap:56px;padding:20px}
+#game-phone .side{max-width:380px;display:none}
+@media(min-width:960px){
+#game-phone .side{display:block}
+}
+#game-phone .side .kicker{letter-spacing:.35em;font-size:12px;color:#9fd8d2;font-weight:700}
+#game-phone .side h1{font-family:"Noto Serif TC",serif;font-size:44px;line-height:1.25;margin:14px 0 6px;font-weight:900}
+#game-phone .side .sub{color:#c7e3e0;line-height:1.8;font-size:15px}
+#game-phone .side ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+#game-phone .side li{display:flex;gap:12px;align-items:flex-start;color:#d9edeb;font-size:14.5px;line-height:1.65}
+#game-phone .side li b{color:#fff}
+#game-phone .side .dot{flex:0 0 26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:14px;margin-top:1px}
+#game-phone .side .hint{margin-top:28px;font-size:13px;color:#8fb8b4;line-height:1.7;border-top:1px solid rgba(255,255,255,.18);padding-top:16px}
+#game-phone .phone{
+    position:relative;width:min(400px,100vw);height:min(850px,100dvh);
+    background:#0b1c24;border-radius:52px;padding:11px;box-shadow:var(--shadow);
+    flex:0 0 auto;
+  }
+@media(max-width:560px){
+#game-phone .stage{padding:0}
+#game-phone .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+}
+#game-phone .screen-wrap{
+    position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;
+    background:var(--paper);color:var(--ink);display:flex;flex-direction:column;
+  }
+@media(max-width:560px){
+#game-phone .screen-wrap{border-radius:0}
+}
+#game-phone .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:26px;background:#0b1c24;border-radius:20px;z-index:60;pointer-events:none}
+@media(max-width:560px){
+#game-phone .notch{display:none}
+}
+#game-phone .statusbar{
+    position:absolute;top:0;left:0;right:0;z-index:55;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 26px 4px;font-size:13.5px;font-weight:700;pointer-events:none;
+  }
+#game-phone .statusbar .icons{display:flex;align-items:center;gap:6px}
+#game-phone .statusbar svg{display:block}
+#game-phone .on-home .statusbar{color:#fff;text-shadow:0 1px 8px rgba(0,40,60,.45)}
+#game-phone .on-app .statusbar{color:var(--ink)}
+#game-phone .screens{position:relative;flex:1;min-height:0}
+#game-phone .screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+#game-phone .screen.active{display:flex;animation:screenIn .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes screenIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+#game-phone .screen.active{animation:none}
+#game-phone *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+#game-phone #screen-home{color:#fff}
+#game-phone .wallpaper{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#7fc8d8 0%,#a8dcd2 34%,#f6d9a8 58%,#f2a97e 72%,#2e7d8c 72.2%,#155e73 100%)}
+#game-phone .wallpaper .sun{position:absolute;left:50%;top:47%;width:120px;height:120px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,#fff3d6 0%,#ffd98f 55%,rgba(255,190,110,0) 72%)}
+#game-phone .wallpaper svg{position:absolute;left:0;right:0;bottom:0;width:100%}
+#game-phone .home-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:54px 22px 10px;min-height:0;overflow-y:auto;scrollbar-width:none}
+#game-phone .home-inner::-webkit-scrollbar{display:none}
+#game-phone .widget-clock{text-align:center;text-shadow:0 2px 18px rgba(0,50,70,.35);margin-top:8px}
+#game-phone .widget-clock .date{font-size:15px;font-weight:500}
+#game-phone .widget-clock .time{font-family:"Noto Serif TC",serif;font-size:74px;font-weight:900;line-height:1.05;letter-spacing:.02em}
+#game-phone .widget-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+#game-phone .widget{background:rgba(10,60,80,.34);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.28);border-radius:22px;padding:14px 16px;text-align:left;color:#fff;width:100%}
+#game-phone .widget .w-label{font-size:11.5px;letter-spacing:.18em;opacity:.85;font-weight:700}
+#game-phone .widget .w-big{font-size:25px;font-weight:900;margin:3px 0 1px}
+#game-phone .widget .w-small{font-size:12.5px;opacity:.92;line-height:1.5}
+#game-phone .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 14px;margin-top:30px}
+#game-phone .app{display:flex;flex-direction:column;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:500;text-shadow:0 1px 8px rgba(0,50,70,.5);padding:2px 0}
+#game-phone .app .icon{position:relative;width:62px;height:62px;border-radius:17px;display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,45,65,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s}
+#game-phone .app:active .icon{transform:scale(.9)}
+#game-phone .app .icon svg{width:32px;height:32px}
+#game-phone .badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:12px;background:#ff4757;color:#fff;font-size:12.5px;font-weight:900;display:grid;place-items:center;border:2px solid rgba(255,255,255,.85)}
+#game-phone .page-dots{position:relative;z-index:2;display:flex;justify-content:center;gap:7px;padding:8px 0 10px}
+#game-phone .page-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+#game-phone .page-dots i.on{background:#fff}
+#game-phone .dock-wrap{position:relative;z-index:2;padding:0 16px calc(28px + var(--bottom-pad))}
+#game-phone .dock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(255,255,255,.30);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.38);border-radius:34px;padding:13px 14px;box-shadow:0 18px 38px rgba(0,45,65,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+#game-phone .dock .app{gap:0;padding:0}
+#game-phone .dock .app .icon{width:64px;height:64px;border-radius:18px}
+#game-phone .app-head{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:46px 22px 10px;background:var(--paper);border-bottom:1px solid var(--line);z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#game-phone .app-head:active{cursor:grabbing}
+#game-phone .app-head::before{content:"";position:absolute;top:34px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--ink-soft);opacity:.32;pointer-events:none}
+#game-phone .app-head h2{font-size:20px;font-weight:900;margin:0;flex:1}
+#game-phone .app-head .head-sub{font-size:12.5px;color:var(--ink-soft);font-weight:500;margin-right:2px}
+#game-phone .close-btn{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-size:19px;font-weight:900;line-height:1;box-shadow:0 4px 12px rgba(10,50,70,.10);cursor:pointer;transition:transform .12s,background .12s,color .12s}
+#game-phone .close-btn:active{transform:scale(.9);background:var(--coral);border-color:var(--coral);color:#fff}
+#game-phone .hud{touch-action:none;user-select:none;-webkit-user-select:none}
+#game-phone #screen-home.peek{display:flex;z-index:0;pointer-events:none}
+#game-phone .screen.active{z-index:1}
+#game-phone .screen.dismiss-dragging{animation:none;border-radius:30px;overflow:hidden;box-shadow:0 24px 60px rgba(4,38,52,.45);will-change:transform}
+#game-phone .screen.dismiss-animating{transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .28s ease}
+#game-phone .dismiss-hint{position:absolute;top:54px;left:50%;transform:translate(-50%,-10px);z-index:66;background:rgba(10,79,99,.94);color:#fff;font-size:13px;font-weight:900;letter-spacing:.06em;padding:8px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(4,38,52,.4);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s,background .18s;white-space:nowrap}
+#game-phone .dismiss-hint.show{opacity:1;transform:translate(-50%,0)}
+#game-phone .dismiss-hint.ready{background:var(--coral);transform:translate(-50%,0) scale(1.06)}
+#game-phone .back-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--sea);flex:0 0 auto;font-size:28px;line-height:1;padding-bottom:3px}
+#game-phone .back-btn:active{background:var(--line)}
+#game-phone .scroll{flex:1;overflow-y:auto;min-height:0;scrollbar-width:none}
+#game-phone .scroll::-webkit-scrollbar{display:none}
+#game-phone .search{margin:14px 18px 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--ink-soft);font-size:14px;display:flex;gap:8px;align-items:center}
+#game-phone .chat-row{width:100%;display:flex;gap:13px;align-items:center;padding:14px 18px;text-align:left;color:var(--ink)}
+#game-phone .chat-row:active{background:var(--surface)}
+#game-phone .chat-row + .chat-row{border-top:1px solid var(--line)}
+#game-phone .avatar{flex:0 0 54px;width:54px;height:54px;border-radius:19px;display:grid;place-items:center;color:#fff;font-family:"Noto Serif TC",serif;font-size:23px;font-weight:900;position:relative}
+#game-phone .avatar .online{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#2ed573;border:2.5px solid var(--paper)}
+#game-phone .chat-row .meta{flex:1;min-width:0}
+#game-phone .chat-row .name-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#game-phone .chat-row .cname{font-weight:900;font-size:16.5px}
+#game-phone .chat-row .ctime{font-size:12px;color:var(--ink-soft);flex:0 0 auto}
+#game-phone .chat-row .preview{font-size:13.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#game-phone .unread-dot{flex:0 0 auto;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff4757;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+#game-phone .chat-row.locked{opacity:.55}
+#game-phone .list-note{padding:18px;text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.7}
+#game-phone #screen-chat{background:var(--chat-bg)}
+#game-phone #screen-chat .app-head{background:var(--paper);padding-left:10px}
+#game-phone .chat-head-info{flex:1;min-width:0}
+#game-phone .chat-head-info .hname{font-weight:900;font-size:17px;line-height:1.2}
+#game-phone .chat-head-info .hstatus{font-size:12px;color:var(--ink-soft)}
+#game-phone .msgs{flex:1;overflow-y:auto;min-height:0;padding:16px 14px 10px;scrollbar-width:none}
+#game-phone .msgs::-webkit-scrollbar{display:none}
+#game-phone .day-chip{text-align:center;margin:2px 0 16px}
+#game-phone .day-chip span{background:rgba(10,60,80,.28);color:#fff;font-size:12px;padding:4px 12px;border-radius:12px}
+#game-phone .msg-row{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#game-phone .msg-row.me{flex-direction:row-reverse}
+#game-phone .msg-avatar{flex:0 0 36px;width:36px;height:36px;border-radius:13px;display:grid;place-items:center;color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px}
+#game-phone .msg-col{max-width:72%;display:flex;flex-direction:column}
+#game-phone .msg-row.me .msg-col{align-items:flex-end}
+#game-phone .msg-name{font-size:12px;color:var(--ink);opacity:.75;margin:0 0 3px 2px;font-weight:700}
+#game-phone .bubble{padding:10px 14px;border-radius:19px;font-size:15.5px;line-height:1.55;background:var(--surface);color:var(--ink);border-top-left-radius:6px;box-shadow:0 2px 8px rgba(10,50,70,.10);word-break:break-word}
+#game-phone .msg-row.me .bubble{background:var(--bubble-me);color:var(--bubble-me-ink);border-radius:19px;border-top-right-radius:6px}
+#game-phone .msg-time{font-size:11px;color:var(--ink);opacity:.6;margin:3px 2px 0;display:flex;gap:4px}
+#game-phone .typing{display:inline-flex;gap:5px;padding:14px 16px}
+#game-phone .typing i{width:7px;height:7px;border-radius:50%;background:var(--ink-soft);animation:blink 1.1s infinite}
+#game-phone .typing i:nth-child(2){animation-delay:.18s}
+#game-phone .typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+#game-phone .choices{flex:0 0 auto;padding:10px 14px calc(38px + var(--bottom-pad));display:grid;gap:9px;background:linear-gradient(180deg,transparent,var(--chat-bg) 22%)}
+#game-phone .choices .choices-label{font-size:12px;color:var(--ink);opacity:.7;font-weight:700;text-align:center}
+#game-phone .choice-btn{background:var(--surface);color:var(--ink);border:1.5px solid var(--sea);border-radius:18px;padding:13px 16px;font-size:15px;font-weight:700;text-align:left;box-shadow:0 4px 14px rgba(10,50,70,.12);transition:transform .12s}
+#game-phone .choice-btn:active{transform:scale(.98);background:var(--sea);color:#fff}
+#game-phone .chat-done{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#game-phone .chat-done.single{grid-template-columns:1fr}
+#game-phone .chat-done button{border-radius:18px;padding:13px;font-weight:900;font-size:14.5px}
+#game-phone .btn-primary{background:var(--sea);color:#fff}
+#game-phone .btn-ghost{background:var(--surface);color:var(--sea);border:1.5px solid var(--sea)}
+#game-phone .garden-hero{padding:20px 20px 4px}
+#game-phone .garden-hero p{margin:0;color:var(--ink-soft);font-size:14px;line-height:1.75}
+#game-phone .garden-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 18px calc(44px + var(--bottom-pad))}
+#game-phone .pot-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px 12px 14px;text-align:center;color:var(--ink);box-shadow:0 6px 18px rgba(10,50,70,.06)}
+#game-phone .pot-card:active{transform:scale(.98)}
+#game-phone .pot-card .plant-svg{height:118px;display:grid;place-items:end center}
+#game-phone .pot-card .pname{font-weight:900;font-size:16px;margin-top:8px}
+#game-phone .pot-card .pstage{font-size:12.5px;color:var(--sea);font-weight:700;margin-top:1px}
+#game-phone .stage-dots{display:flex;gap:5px;justify-content:center;margin-top:9px}
+#game-phone .stage-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#game-phone .stage-dots i.on{background:#37b26d}
+#game-phone .pot-card.locked{opacity:.6}
+#game-phone .plant-sway{transform-origin:50% 92%;animation:sway 4.5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+#game-phone .sparkle-pop{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.92)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+#game-phone .game-list{display:grid;gap:13px;padding:16px 18px calc(44px + var(--bottom-pad))}
+#game-phone .game-card{display:flex;gap:15px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px;color:var(--ink);box-shadow:0 6px 18px rgba(10,50,70,.06);width:100%}
+#game-phone .game-card:active{transform:scale(.98)}
+#game-phone .game-card .g-icon{flex:0 0 60px;width:60px;height:60px;border-radius:19px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+#game-phone .game-card .g-icon svg{width:32px;height:32px}
+#game-phone .game-card .g-text{flex:1;min-width:0}
+#game-phone .game-card .g-name{font-weight:900;font-size:17px}
+#game-phone .game-card .g-desc{font-size:13px;color:var(--ink-soft);line-height:1.55;margin-top:2px}
+#game-phone .game-card .g-best{font-size:12.5px;color:var(--sea);font-weight:900;margin-top:5px}
+#game-phone .game-card .g-arrow{color:var(--ink-soft);font-size:24px;flex:0 0 auto}
+#game-phone .hud{display:flex;gap:8px;padding:12px 16px 10px;flex:0 0 auto}
+#game-phone .stat{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 6px;text-align:center}
+#game-phone .stat .s-label{font-size:11px;color:var(--ink-soft);letter-spacing:.14em;font-weight:700}
+#game-phone .stat .s-value{font-size:19px;font-weight:900;line-height:1.25}
+#game-phone .game-stage{position:relative;flex:1;min-height:0;margin:0 14px calc(40px + var(--bottom-pad));border-radius:26px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,#8fd0dd,#d9f0e8 55%,#f6d9a8)}
+#game-phone .game-stage canvas{width:100%;height:100%;display:block;touch-action:none}
+#game-phone .overlay{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(8,40,55,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:18px}
+#game-phone .overlay.hidden{display:none}
+#game-phone .panel{background:var(--paper);color:var(--ink);border-radius:26px;padding:22px 20px;text-align:center;max-width:330px;width:100%;box-shadow:0 20px 44px rgba(0,30,45,.4);max-height:100%;overflow-y:auto;scrollbar-width:none}
+#game-phone .panel::-webkit-scrollbar{display:none}
+#game-phone .panel h3{margin:0 0 6px;font-size:22px;font-weight:900}
+#game-phone .panel p{margin:0 0 14px;color:var(--ink-soft);font-size:14px;line-height:1.75}
+#game-phone .panel .big-score{font-family:"Noto Serif TC",serif;font-size:44px;font-weight:900;color:var(--sea);line-height:1.1;margin:4px 0 2px}
+#game-phone .panel .best-line{font-size:13px;color:var(--ink-soft);font-weight:700;margin-bottom:12px}
+#game-phone .panel .pick-label{font-size:13px;font-weight:900;margin:10px 0 8px}
+#game-phone .panel .pick-row{margin-bottom:12px}
+#game-phone .big-btn{background:var(--sea);color:#fff;border-radius:18px;padding:15px;font-weight:900;font-size:16px;width:100%}
+#game-phone .big-btn:active{transform:scale(.98)}
+#game-phone .panel .replay-btn{margin-top:2px}
+#game-phone #rhythmStage{background:linear-gradient(180deg,#f3e9d2 0%,#e8dcc0 46%,#c9a876 46.2%,#a97e50 100%)}
+#game-phone .classroom-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#game-phone .cb-board{position:absolute;top:14px;left:16px;right:16px;height:142px;border-radius:10px;
+    background:linear-gradient(160deg,#35685a,#274f44);border:9px solid #8a5a3b;
+    box-shadow:inset 0 0 34px rgba(0,0,0,.35),0 8px 18px rgba(60,40,20,.25);color:#eef6ef;overflow:hidden}
+#game-phone .cb-board::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9px;background:#6f4527}
+#game-phone .cb-board .cb-title{position:absolute;top:12px;left:0;right:0;text-align:center;font-family:"Noto Serif TC",serif;
+    font-size:21px;font-weight:900;letter-spacing:.28em;opacity:.95}
+#game-phone .cb-board .cb-line{position:absolute;top:52px;left:0;right:0;text-align:center;font-size:14px;letter-spacing:.34em;opacity:.75}
+#game-phone .cb-board .cb-notes{position:absolute;top:82px;left:0;right:0;text-align:center;font-size:19px;letter-spacing:.5em;opacity:.8}
+#game-phone .cb-board .cb-chalk{position:absolute;bottom:13px;left:18px;width:34px;height:7px;border-radius:4px;background:#fff;opacity:.9;transform:rotate(-4deg)}
+#game-phone .cb-board .cb-eraser{position:absolute;bottom:12px;right:18px;width:40px;height:12px;border-radius:3px;background:#5b4632;box-shadow:inset 0 -5px 0 #3c2d20}
+#game-phone .cb-clock{position:absolute;top:168px;right:22px;width:44px;height:44px;border-radius:50%;background:#fffdf4;
+    border:4px solid #6f4527;box-shadow:0 4px 10px rgba(60,40,20,.25)}
+#game-phone .cb-clock::before, #game-phone .cb-clock::after{content:"";position:absolute;left:50%;top:50%;background:#33424a;border-radius:2px;transform-origin:0 0}
+#game-phone .cb-clock::before{width:3px;height:13px;transform:rotate(210deg) translate(-50%,-100%)}
+#game-phone .cb-clock::after{width:2.5px;height:17px;transform:rotate(40deg) translate(-50%,-100%)}
+#game-phone .cb-poster{position:absolute;top:172px;left:20px;width:52px;height:66px;border-radius:4px;background:#fdf6e0;
+    border:1px solid #d8c9a3;box-shadow:0 4px 10px rgba(60,40,20,.18);color:#b3543f;font-family:"Noto Serif TC",serif;
+    font-weight:900;font-size:15px;display:grid;place-items:center;text-align:center;line-height:1.5;transform:rotate(-2deg)}
+#game-phone .cb-desks{position:absolute;left:0;right:0;bottom:96px;height:56px;opacity:.5}
+#game-phone .cb-desks i{position:absolute;bottom:0;width:104px;height:15px;border-radius:5px;background:#7d5836;box-shadow:0 10px 0 -4px #5f4128}
+#game-phone .cb-desks i::before{content:"";position:absolute;left:10px;right:10px;top:-24px;height:24px;border-radius:6px 6px 0 0;background:#96693f}
+#game-phone .cb-desks i:first-child{left:-26px}
+#game-phone .cb-desks i:last-child{right:-26px}
+#game-phone .lanes{position:absolute;top:0;bottom:0;left:16px;right:16px;display:grid;grid-template-columns:repeat(4,1fr);z-index:1}
+#game-phone .lane{position:relative;border-left:2px dashed rgba(255,255,255,.35);
+    background:linear-gradient(180deg,rgba(39,79,68,.16),rgba(255,255,255,.10) 55%,rgba(90,58,30,.16))}
+#game-phone .lane:first-child{border-left:0}
+#game-phone .lane.flash{background:rgba(255,240,200,.45)}
+#game-phone .judge-line{position:absolute;left:10px;right:10px;bottom:51px;height:4px;border-radius:2px;
+    background:rgba(255,255,255,.9);box-shadow:0 0 16px rgba(255,255,255,.9),0 2px 6px rgba(60,40,20,.35);z-index:2}
+#game-phone .note{position:absolute;left:50%;top:0;width:54px;height:54px;border-radius:16px;background:#fffdf4;
+    border:3px solid #999;display:grid;place-items:center;z-index:1;
+    box-shadow:0 7px 16px rgba(50,35,15,.35),inset 0 -4px 0 rgba(0,0,0,.07)}
+#game-phone .note svg{width:36px;height:36px;display:block}
+#game-phone .note.hit{opacity:0;transform-origin:center;transition:opacity .12s}
+#game-phone .judge-pop{position:absolute;left:0;right:0;bottom:196px;text-align:center;font-family:"Noto Serif TC",serif;
+    font-size:36px;font-weight:900;color:#fff;z-index:3;pointer-events:none;opacity:0;
+    text-shadow:0 3px 0 rgba(90,58,30,.55),0 6px 20px rgba(0,0,0,.4)}
+#game-phone .judge-pop.show{animation:judgePop .55s ease}
+@keyframes judgePop{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.12)}55%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-12px)}}
+#game-phone .lane-buttons{position:absolute;left:16px;right:16px;bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:4}
+#game-phone .lane-btn{height:76px;border-radius:50%;width:76px;max-width:100%;margin:0 auto;color:#fff;font-weight:900;
+    border:3px solid rgba(255,255,255,.85);box-shadow:0 9px 20px rgba(50,35,15,.4),inset 0 -6px 0 rgba(0,0,0,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 0 2px}
+#game-phone .lane-btn .lane-disc{width:40px;height:40px;border-radius:50%;background:#fffdf4;display:grid;place-items:center}
+#game-phone .lane-btn .lane-disc svg{width:28px;height:28px;display:block}
+#game-phone .lane-btn .lane-key{font-size:12px;line-height:1.25;letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+#game-phone .lane-btn:active{transform:scale(.92);filter:brightness(1.2)}
+#game-phone .power-wrap{position:absolute;left:18px;right:18px;bottom:16px;z-index:4;background:rgba(10,50,70,.55);backdrop-filter:blur(8px);border-radius:16px;padding:10px 14px 12px;color:#fff}
+#game-phone .power-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-bottom:6px}
+#game-phone .power-track{position:relative;height:14px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+#game-phone .power-fill{position:relative;z-index:1;height:100%;width:0%;border-radius:8px;background:linear-gradient(90deg,#37b26d,#f6c177,#ff7a59);opacity:.92}
+#game-phone #cafeStage{background:linear-gradient(180deg,#f7e3c3,#e9cfa4)}
+#game-phone .cafe-inner{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;scrollbar-width:none}
+#game-phone .cafe-inner::-webkit-scrollbar{display:none}
+#game-phone .cafe-scene{position:relative;flex:0 0 auto;height:242px;border-radius:22px;overflow:hidden;
+    border:1px solid rgba(122,84,50,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 8px 20px rgba(90,58,30,.18);background:#f3ddba}
+#game-phone .cafe-scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#game-phone .order-bubble{position:absolute;top:10px;left:10px;max-width:196px;background:rgba(255,253,248,.96);color:#4a3423;
+    border-radius:18px;border-bottom-left-radius:5px;padding:10px 12px 11px;box-shadow:0 8px 20px rgba(90,58,30,.28)}
+#game-phone .order-bubble .ob-say{font-size:12.5px;font-weight:700;color:#8a6a4d;line-height:1.45}
+#game-phone .order-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#game-phone .order-chip{display:inline-flex;align-items:center;gap:5px;background:#fdf0dc;color:#7a4a21;border:1.5px solid #e3b97e;
+    font-weight:900;font-size:13.5px;border-radius:12px;padding:4px 9px 4px 6px}
+#game-phone .order-chip svg{width:20px;height:20px;display:block}
+#game-phone .order-chip.done{background:#37b26d;border-color:#37b26d;color:#fff}
+#game-phone .patience-track{height:8px;border-radius:5px;background:#ead9bd;overflow:hidden;margin-top:9px}
+#game-phone .patience-fill{height:100%;background:#37b26d;border-radius:5px;transition:width .12s linear}
+#game-phone .customer-plate{position:absolute;left:12px;bottom:10px;background:rgba(58,38,22,.82);color:#fff3df;
+    border-radius:13px;padding:6px 12px;font-size:13px;font-weight:900;box-shadow:0 6px 14px rgba(60,38,18,.3)}
+#game-phone .customer-plate small{display:block;font-size:11px;font-weight:700;opacity:.85}
+#game-phone .cafe-sign{position:absolute;top:10px;right:12px;background:#5b3a24;color:#ffe9c4;border:2px solid #caa06a;
+    border-radius:12px;padding:6px 11px;font-family:"Noto Serif TC",serif;font-weight:900;font-size:13.5px;letter-spacing:.14em;
+    box-shadow:0 6px 14px rgba(60,38,18,.3)}
+#game-phone .tray{background:linear-gradient(180deg,#a9744f,#8a5a3b);border:1px solid #6f4527;border-radius:16px;
+    padding:9px 12px;color:#ffe9c4;font-size:13.5px;font-weight:700;min-height:46px;display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 14px rgba(90,58,30,.2)}
+#game-phone .tray .tray-label{font-size:11.5px;letter-spacing:.18em;font-weight:900;opacity:.9}
+#game-phone .tray .tray-item{display:inline-flex;align-items:center;gap:5px;background:#fffdf4;border:1px solid #e3c491;color:#5b3a24;
+    border-radius:11px;padding:3px 9px 3px 5px;font-weight:900}
+#game-phone .tray .tray-item svg{width:21px;height:21px;display:block}
+#game-phone .cafe-msg{text-align:center;font-size:13.5px;font-weight:900;color:#7a4a21;min-height:19px}
+#game-phone .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#game-phone .menu-btn{position:relative;background:#fffaf0;border:1.5px solid #e3c491;border-radius:18px;padding:9px 4px 8px;color:#4a3423;
+    text-align:center;box-shadow:0 5px 13px rgba(90,58,30,.12)}
+#game-phone .menu-btn:active{transform:scale(.95);border-color:#b97f45;background:#fdf0dc}
+#game-phone .menu-btn .m-art{height:46px;display:grid;place-items:center}
+#game-phone .menu-btn .m-art svg{width:46px;height:46px;display:block}
+#game-phone .menu-btn .m-name{font-weight:900;font-size:14.5px;display:block}
+#game-phone .menu-btn .m-price{font-size:12.5px;color:#9a7a55;font-weight:700;display:block;margin-top:1px}
+#game-phone .menu-btn .m-count{position:absolute;top:7px;right:7px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;
+    background:#37b26d;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+#game-phone .cafe-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:auto}
+#game-phone .cafe-actions button{border-radius:17px;padding:14px;font-weight:900;font-size:15.5px}
+#game-phone .shake{animation: phShake .4s ease}
+@keyframes phShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+#game-phone .basket-hint{font-size:12px;font-weight:700;opacity:.92;margin-top:7px;text-align:center;letter-spacing:.04em}
+#game-phone .cafe-scene.compact{height:134px}
+#game-phone .cafe-scene.compact .customer-plate{display:none}
+#game-phone .cafe-actions.single{grid-template-columns:1fr}
+#game-phone .cafe-actions button:disabled{opacity:.55;cursor:default}
+#game-phone .q-stars{color:#d99a2b}
+#game-phone .make-list{display:grid;gap:9px}
+#game-phone .make-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fffaf0;
+    border:1.5px solid #e3c491;border-radius:18px;padding:10px 14px;color:#4a3423;box-shadow:0 5px 13px rgba(90,58,30,.12)}
+#game-phone .make-row:active{transform:scale(.98);background:#fdf0dc}
+#game-phone .make-row.done{opacity:.75;background:#f3e8d2}
+#game-phone .make-row .m-art{flex:0 0 46px;height:46px;display:grid;place-items:center}
+#game-phone .make-row .m-art svg{width:46px;height:46px;display:block}
+#game-phone .make-text{flex:1;min-width:0}
+#game-phone .make-text b{display:block;font-size:15.5px}
+#game-phone .make-text small{display:block;font-size:12px;color:#9a7a55;font-weight:700;margin-top:2px;line-height:1.5}
+#game-phone .make-go{flex:0 0 auto;font-weight:900;color:#b97f45;font-size:13.5px}
+#game-phone .bar{background:#fffaf0;border:1.5px solid #e3c491;border-radius:20px;padding:10px 12px 11px;
+    box-shadow:0 8px 20px rgba(90,58,30,.16);display:grid;gap:8px}
+#game-phone .bar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#game-phone .bar-title{font-weight:900;font-size:16.5px;color:#4a3423}
+#game-phone .recipe-chips{display:flex;align-items:center;gap:5px}
+#game-phone .recipe-chip{display:inline-flex;align-items:center;gap:5px;background:#fdf0dc;border:1.5px solid #e3b97e;
+    color:#7a4a21;font-weight:900;font-size:12.5px;border-radius:12px;padding:3px 9px 3px 4px}
+#game-phone .recipe-chip svg{width:24px;height:24px;display:block}
+#game-phone .recipe-chip.next{border-color:#37b26d;background:#eaf7ee;box-shadow:0 0 0 2px rgba(55,178,109,.25)}
+#game-phone .recipe-chip.done{background:#37b26d;border-color:#37b26d;color:#fff}
+#game-phone .recipe-plus{color:#c9a876;font-weight:900}
+#game-phone .bar-scene{position:relative;height:300px;border-radius:18px;overflow:hidden;
+    border:1px solid rgba(122,84,50,.4);background:#f7e3c3}
+#game-phone .bar-scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#game-phone .bar-feedback{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:6;
+    max-width:62%;background:rgba(255,253,248,.95);color:#7a4a21;font-weight:900;font-size:13px;
+    line-height:1.45;text-align:center;border-radius:14px;padding:7px 13px;pointer-events:none;
+    box-shadow:0 6px 16px rgba(90,58,30,.25)}
+#game-phone .source-btn{position:absolute;z-index:4;width:94px;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 2px;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+#game-phone .source-btn .src-art{position:relative;width:66px;height:66px;display:grid;place-items:center;
+    filter:drop-shadow(0 7px 8px rgba(90,58,30,.35));transition:transform .15s}
+#game-phone .source-btn .src-art svg{width:66px;height:66px;display:block}
+#game-phone .source-btn:active .src-art{transform:scale(.92)}
+#game-phone .source-btn .src-label{background:rgba(58,38,22,.85);color:#ffe9c4;font-size:12px;font-weight:900;
+    border-radius:9px;padding:2.5px 9px;white-space:nowrap}
+#game-phone .source-btn.next .src-art{animation:srcBob 1.05s ease-in-out infinite}
+#game-phone .source-btn.next .src-art::before{content:"";position:absolute;inset:-7px;border-radius:50%;
+    border:3px solid rgba(55,178,109,.85);animation:ringPulse 1.05s ease-in-out infinite}
+@keyframes srcBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#game-phone .source-btn.added{opacity:.5}
+#game-phone .source-btn.added .src-label{background:#37b26d;color:#fff}
+#game-phone .source-btn.wrong-added .src-label{background:#e5484d;color:#fff}
+#game-phone .src-badge{position:absolute;top:-5px;right:-5px;width:21px;height:21px;border-radius:50%;
+    background:#37b26d;color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center;
+    border:2px solid #fff;z-index:2}
+#game-phone .wrong-added .src-badge{background:#e5484d}
+#game-phone .vessel-wrap{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);z-index:3;
+    width:152px;height:138px;pointer-events:none}
+#game-phone .vessel-wrap>svg{position:absolute;left:0;bottom:0;width:152px;height:126px;display:block;
+    filter:drop-shadow(0 8px 10px rgba(90,58,30,.3))}
+#game-phone .vessel-ring{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:128px;height:26px;
+    border-radius:50%;border:3px dashed rgba(55,178,109,.75);transition:all .15s}
+#game-phone .vessel-wrap.drop-hover .vessel-ring{border-style:solid;background:rgba(55,178,109,.28);
+    transform:translateX(-50%) scale(1.14)}
+#game-phone .vessel-main{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:118px;z-index:2}
+#game-phone .vessel-main svg{width:100%;display:block}
+#game-phone .vessel-main.fresh{animation:mainPop .5s ease var(--fresh-delay,320ms) both}
+@keyframes mainPop{0%{transform:translateX(-50%) translateY(-26px) scale(.6);opacity:0}
+    60%{transform:translateX(-50%) translateY(3px) scale(1.05);opacity:1}
+    100%{transform:translateX(-50%) translateY(0) scale(1)}}
+#game-phone .ov{position:absolute;left:50%;top:0;width:52px;transform:translateX(-50%);z-index:5;
+    pointer-events:none;filter:drop-shadow(0 5px 6px rgba(90,58,30,.35))}
+#game-phone .ov svg{width:100%;display:block}
+#game-phone .ov-cherry{top:-14px;width:46px}
+#game-phone .ov-straw{top:-36px;left:63%;width:34px}
+#game-phone .ov-lemonHoney{left:79%;top:8px;width:42px}
+#game-phone .ov-wrong{width:46px;top:-10px;left:calc(50% + var(--off,0px))}
+#game-phone .vessel-plate .ov-wrong, #game-phone .vessel-cone .ov-wrong{top:auto;bottom:32px}
+#game-phone .ov-wrong::after{content:"?";position:absolute;top:-7px;right:-7px;width:19px;height:19px;
+    border-radius:50%;background:#e5484d;color:#fff;font-size:12px;font-weight:900;
+    display:grid;place-items:center;border:2px solid #fff}
+#game-phone .ov.fresh{animation:ovPop .5s ease var(--fresh-delay,320ms) both}
+@keyframes ovPop{0%{transform:translateX(-50%) translateY(-30px) scale(.5);opacity:0}
+    60%{transform:translateX(-50%) translateY(3px) scale(1.08);opacity:1}
+    100%{transform:translateX(-50%) translateY(0) scale(1)}}
+#game-phone .liquid-fresh{transform-box:fill-box;transform-origin:50% 100%;animation:fillUp .6s ease var(--fresh-delay,320ms) both}
+@keyframes fillUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#game-phone .steam path{animation:steamUp 1.8s ease-in-out infinite}
+#game-phone .steam path:nth-child(2){animation-delay:.55s}
+@keyframes steamUp{0%,100%{opacity:.25;transform:translateY(2px)}50%{opacity:.85;transform:translateY(-3px)}}
+#game-phone .bar-actor{position:absolute;z-index:20;width:66px;height:66px;pointer-events:none;
+    filter:drop-shadow(0 10px 12px rgba(90,58,30,.4))}
+#game-phone .bar-actor svg{width:100%;height:100%;display:block}
+#game-phone .pour-stream{position:absolute;z-index:19;width:7px;border-radius:4px;pointer-events:none;
+    box-shadow:inset -2px 0 0 rgba(255,255,255,.45)}
+#game-phone .drag-ghost{position:absolute;z-index:30;width:70px;height:70px;pointer-events:none;
+    transform:translate(-50%,-72%) rotate(-6deg) scale(1.06);
+    filter:drop-shadow(0 14px 16px rgba(90,58,30,.45))}
+#game-phone .drag-ghost svg{width:100%;height:100%;display:block}
+#game-phone .bar-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+#game-phone .bar-actions button{border-radius:16px;padding:12px 8px;font-weight:900;font-size:14.5px}
+#game-phone .dump-btn{background:#fffdf4;color:#b3543f;border:1.5px solid #e0a458}
+#game-phone .dump-btn:active{transform:scale(.97)}
+#game-phone .dump-btn:disabled{opacity:.45;cursor:default}
+#game-phone .dump-btn.urge{background:#e5484d;border-color:#e5484d;color:#fff;animation:dumpPulse .9s ease-in-out infinite}
+@keyframes dumpPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}50%{box-shadow:0 0 0 7px rgba(229,72,77,0)}}
+#game-phone .bar-cancel{background:#7a4a21;color:#ffe9c4}
+#game-phone .bar-cancel:active{transform:scale(.97)}
+#game-phone .cafe-scene.compact .register-btn{padding:7px 11px;font-size:12.5px;right:7px;bottom:7px}
+#game-phone .cafe-scene{height:392px}
+#game-phone .cafe-scene.compact{height:168px}
+#game-phone .zone-label{position:absolute;transform:translateX(-50%);z-index:2;background:rgba(58,38,22,.78);color:#ffe9c4;
+    font-size:11px;font-weight:900;letter-spacing:.22em;border-radius:9px;padding:3px 8px 3px 10px;pointer-events:none}
+#game-phone .cafe-scene.compact .zone-label{display:none}
+#game-phone .seat-wrap{position:absolute;width:86px;transform:translate(-50%,-100%);pointer-events:none}
+#game-phone .seat-wrap.back{z-index:2}
+#game-phone .seat-wrap.front{z-index:4}
+#game-phone .seat-slot{display:block}
+#game-phone .seat-slot svg{width:100%;display:block}
+#game-phone .seat-slot.locked{opacity:.75}
+#game-phone .cafe-scene.compact .seat-wrap{width:58px}
+#game-phone .cust{position:absolute;width:80px;transform:translate(-50%,-100%);z-index:3;display:flex;flex-direction:column;
+    align-items:center;padding:0;transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1)}
+#game-phone .cafe-scene.compact .cust{transform:translate(-50%,-100%) scale(.6);transform-origin:50% 100%}
+#game-phone .cust-fig{width:47px;height:55px;display:block;filter:drop-shadow(0 4px 5px rgba(90,58,30,.35))}
+#game-phone .cust-fig svg{width:100%;height:100%;display:block}
+#game-phone .cust-ring{width:52px;height:12px;border-radius:50%;background:rgba(90,58,30,.28);margin-top:-6px}
+#game-phone .cust.actionable .cust-ring{background:rgba(55,178,109,.5);animation:ringPulse 1.1s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.22);opacity:1}}
+#game-phone .cust-bubble{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
+    background:rgba(255,253,248,.97);border:2px solid #e3c491;border-radius:15px;padding:5px 7px 6px;
+    box-shadow:0 6px 14px rgba(90,58,30,.28);margin-bottom:3px;min-width:52px}
+#game-phone .cust-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+    border:4px solid transparent;border-top:5px solid rgba(255,253,248,.97)}
+#game-phone .cust.actionable .cust-bubble{border-color:#37b26d;animation:bubbleBob 1.1s ease-in-out infinite}
+@keyframes bubbleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+#game-phone .cust.low .cust-bubble{border-color:#e5484d}
+#game-phone .cust.low .cust-fig{animation: phShake .45s ease infinite}
+#game-phone .bubble-icons{display:flex;gap:3px}
+#game-phone .mini-item{position:relative;width:23px;height:23px;border-radius:8px;background:#fdf0dc;
+    border:1.5px solid #e3b97e;display:grid;place-items:center}
+#game-phone .mini-item svg{width:20px;height:20px;display:block}
+#game-phone .mini-item.ready{background:#fdeec9;border-color:#d99a2b}
+#game-phone .mini-item.done{background:#d9f2e2;border-color:#37b26d}
+#game-phone .mini-check{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;
+    background:#37b26d;color:#fff;font-size:9.5px;font-style:normal;font-weight:900;display:grid;place-items:center;
+    border:1.5px solid #fff}
+#game-phone .mini-item.ready .mini-check{background:#d99a2b}
+#game-phone .bubble-text{font-weight:900;font-size:13.5px;color:#7a4a21;line-height:1.15;white-space:nowrap}
+#game-phone .cust-bubble.paying .bubble-text{color:#b97f45;font-size:15px}
+#game-phone .pat-track{display:block;width:52px;height:6px;border-radius:4px;background:#ead9bd;overflow:hidden}
+#game-phone .pat-fill{display:block;height:100%;border-radius:4px;transition:width .12s linear}
+#game-phone .pat-fill.eat{background:#f2a7bb}
+#game-phone .register-btn{position:absolute;right:9px;bottom:9px;z-index:6;display:flex;align-items:center;gap:7px;
+    background:rgba(58,38,22,.88);color:#ffe9c4;border:2px solid #caa06a;border-radius:15px;
+    padding:10px 14px;font-weight:900;font-size:14.5px;box-shadow:0 8px 18px rgba(60,38,18,.4)}
+#game-phone .register-btn b{min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#e5484d;color:#fff;
+    font-size:12px;display:grid;place-items:center}
+#game-phone .register-btn.ready{background:#2c7a4b;border-color:#9fe8c0;animation:regPulse .9s ease-in-out infinite}
+@keyframes regPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#game-phone .coin-pop{position:absolute;z-index:9;transform:translate(-50%,-50%);font-family:"Noto Serif TC",serif;
+    font-size:27px;font-weight:900;color:#2c7a4b;text-shadow:0 2px 0 #fff,0 5px 14px rgba(60,38,18,.4);
+    pointer-events:none;animation:coinPop 1.25s ease forwards}
+@keyframes coinPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}
+    22%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}
+    100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+#game-phone .goal-bar{background:#fffaf0;border:1.5px solid #e3c491;border-radius:17px;padding:9px 14px 7px;
+    box-shadow:0 5px 13px rgba(90,58,30,.12)}
+#game-phone .goal-row{display:flex;justify-content:space-between;align-items:baseline}
+#game-phone .goal-level{font-weight:900;color:#4a3423;font-size:14.5px}
+#game-phone .goal-stars{color:#d99a2b;font-size:17px;letter-spacing:.18em}
+#game-phone .goal-coins{font-weight:900;color:#b97f45;font-size:13.5px}
+#game-phone .goal-track{position:relative;height:10px;border-radius:6px;background:#ead9bd;margin:7px 0 4px}
+#game-phone .goal-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#f6c177,#d99a2b);transition:width .4s}
+#game-phone .goal-mark{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#7a4a21}
+#game-phone .goal-labels{position:relative;height:16px;font-size:11.5px;font-weight:700;color:#9a7a55}
+#game-phone .goal-labels span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap}
+#game-phone .goal-labels span:first-child{transform:none}
+#game-phone .goal-labels .goal-end{left:auto;right:0;transform:none}
+#game-phone .tray .tray-item small{font-size:11px;color:#9a7a55;font-weight:700}
+#game-phone #cafeOverlay .panel{padding:18px}
+#game-phone .panel .howto{text-align:left;display:grid;gap:5px;margin:0 0 10px}
+#game-phone .panel .howto p{margin:0;font-size:13px;line-height:1.55}
+#game-phone .panel .howto b{color:#7a4a21}
+#game-phone .target-line{background:#fdf0dc;border:1.5px dashed #d9b57e;border-radius:15px;padding:9px 12px;
+    font-weight:900;color:#7a4a21;font-size:13.5px;line-height:1.7;margin-bottom:12px}
+#game-phone .stars-big{font-size:46px;letter-spacing:.14em;color:#d99a2b;line-height:1.15;
+    text-shadow:0 3px 10px rgba(217,154,43,.4)}
+#game-phone .shop{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:19px;
+    padding:12px 14px;margin-bottom:14px}
+#game-phone .shop-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+#game-phone .shop-head>span:first-child{font-weight:900;font-size:15.5px}
+#game-phone .shop-head .wallet{font-size:13px;color:var(--ink-soft);font-weight:700}
+#game-phone .shop-head .wallet b{color:#b97f45;font-size:17px}
+#game-phone .shop-row{display:flex;align-items:center;gap:11px;padding:7px 0}
+#game-phone .shop-row + .shop-row{border-top:1px solid var(--line)}
+#game-phone .shop-icon{flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#fdf0dc;
+    border:1.5px solid #e3c491;display:grid;place-items:center}
+#game-phone .shop-icon svg{width:32px;height:32px;display:block}
+#game-phone .shop-text{flex:1;min-width:0}
+#game-phone .shop-text b{display:block;font-size:14.5px}
+#game-phone .shop-text small{display:block;font-size:11.5px;color:var(--ink-soft);line-height:1.45;margin-top:1px}
+#game-phone .shop-pips{display:flex;gap:4px;margin-top:5px}
+#game-phone .shop-pips i{width:16px;height:5px;border-radius:3px;background:var(--line)}
+#game-phone .shop-pips i.on{background:#37b26d}
+#game-phone .shop-buy{flex:0 0 auto;background:#d99a2b;color:#fff;font-weight:900;font-size:13px;
+    border-radius:13px;padding:10px 12px;min-height:40px}
+#game-phone .shop-buy:active{transform:scale(.95)}
+#game-phone .shop-buy:disabled{background:var(--line);color:var(--ink-soft);cursor:default}
+#game-phone #screen-game-cafe .app-head{padding:42px 22px 6px}
+#game-phone #screen-game-cafe .app-head h2{font-size:19px}
+#game-phone #screen-game-cafe .hud{padding:8px 14px 7px;gap:7px}
+#game-phone #screen-game-cafe .stat{padding:5px 4px;border-radius:14px}
+#game-phone #screen-game-cafe .stat .s-label{font-size:10.5px}
+#game-phone #screen-game-cafe .stat .s-value{font-size:17.5px;line-height:1.2}
+#game-phone #cafeStage{margin:0 10px calc(36px + var(--bottom-pad));border-radius:22px}
+#game-phone .cafe-inner{padding:8px;gap:6px;overflow:hidden;touch-action:manipulation;
+    container-type:size;justify-content:space-between}
+#game-phone .cafe-scene{flex:1 1 auto;min-height:0;height:auto;max-height:112cqw;border-radius:18px}
+#game-phone .cafe-scene.compact{flex:0 1 148px;min-height:112px}
+#game-phone .cafe-msg{flex:0 0 auto;font-size:12.5px;min-height:16px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game-phone .goal-bar{flex:0 0 auto;padding:6px 12px 4px;border-radius:15px}
+#game-phone .goal-level{font-size:13.5px}
+#game-phone .goal-stars{font-size:15px}
+#game-phone .goal-coins{font-size:12.5px}
+#game-phone .goal-track{height:8px;margin:4px 0 2px}
+#game-phone .goal-labels{height:14px;font-size:11px}
+#game-phone .tray{flex:0 0 auto;min-height:36px;padding:5px 10px;gap:6px;font-size:12.5px;
+    flex-wrap:nowrap;overflow:hidden;border-radius:14px}
+#game-phone .tray .tray-item{flex:0 0 auto;padding:2px 8px 2px 4px}
+#game-phone .tray .tray-item svg{width:18px;height:18px}
+#game-phone .seat-wrap{width:80px}
+#game-phone .cafe-scene.compact .seat-wrap{width:54px}
+#game-phone .cust{width:74px}
+#game-phone .cust-fig{width:44px;height:52px}
+#game-phone .cust-bubble{min-width:48px;padding:4px 6px 5px;gap:3px;border-radius:13px}
+#game-phone .mini-item{width:21px;height:21px}
+#game-phone .mini-item svg{width:18px;height:18px}
+#game-phone .pat-track{width:46px}
+#game-phone .register-btn{right:7px;bottom:7px;padding:8px 12px;font-size:13.5px;border-radius:13px}
+#game-phone .bar{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;
+    justify-content:space-between;padding:8px 10px 9px;border-radius:18px}
+#game-phone .bar-head{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
+#game-phone .bar-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#game-phone .recipe-chips{flex:0 0 auto;gap:4px}
+#game-phone .recipe-chip{font-size:11.5px;padding:2px 8px 2px 3px}
+#game-phone .recipe-chip svg{width:20px;height:20px}
+#game-phone .bar-scene{flex:1 1 auto;min-height:0;height:auto;max-height:82cqw;border-radius:15px}
+#game-phone .bar-feedback{top:7px;max-width:66%;font-size:12px;padding:5px 10px;border-radius:12px}
+#game-phone .source-btn{width:88px}
+#game-phone .source-btn .src-art{width:60px;height:60px}
+#game-phone .source-btn .src-art svg{width:60px;height:60px}
+#game-phone .source-btn .src-label{font-size:11.5px;padding:2px 8px}
+#game-phone .vessel-wrap{width:140px;height:126px}
+#game-phone .vessel-wrap>svg{width:140px;height:116px}
+#game-phone .vessel-ring{width:118px;height:23px}
+#game-phone .vessel-main{width:108px;bottom:14px}
+#game-phone .bar-actions{flex:0 0 auto;gap:8px}
+#game-phone .bar-actions button{padding:10px 8px;font-size:14px;border-radius:14px}
+#game-phone #cafeOverlay{padding:12px}
+#game-phone #cafeOverlay .panel{padding:14px 16px}
+#game-phone #cafeOverlay .panel h3{font-size:20px}
+#game-phone #cafeOverlay .panel .howto p{font-size:12.5px;line-height:1.5}
+#game-phone #cafeOverlay .target-line{padding:7px 10px;font-size:12.5px;margin-bottom:9px}
+#game-phone #cafeOverlay .shop{padding:10px 12px;margin-bottom:10px}
+#game-phone #cafeOverlay .shop-row{padding:5px 0}
+#game-phone #cafeOverlay .shop-icon{flex-basis:36px;width:36px;height:36px}
+#game-phone #cafeOverlay .shop-icon svg{width:27px;height:27px}
+#game-phone #cafeOverlay .big-btn{padding:12px}
+#game-phone #cafeOverlay .stars-big{font-size:38px}
+#game-phone #cafeOverlay .panel .big-score{font-size:38px}
+@media(max-height:780px){
+#game-phone .cust{transform:translate(-50%,-100%) scale(.88);transform-origin:50% 100%}
+#game-phone .cafe-scene.compact .cust{transform:translate(-50%,-100%) scale(.54)}
+#game-phone .seat-wrap{width:70px}
+#game-phone .cafe-scene.compact .seat-wrap{width:48px}
+#game-phone .source-btn .src-art, #game-phone .source-btn .src-art svg{width:54px;height:54px}
+#game-phone .vessel-wrap{width:128px;height:116px}
+#game-phone .vessel-wrap>svg{width:128px;height:106px}
+#game-phone .vessel-main{width:98px}
+}
+@media(max-height:680px){
+#game-phone #screen-game-cafe .app-head{padding-top:38px}
+#game-phone .cafe-scene.compact{flex-basis:122px;min-height:98px}
+#game-phone .cust{transform:translate(-50%,-100%) scale(.76)}
+#game-phone .cafe-scene.compact .cust{transform:translate(-50%,-100%) scale(.48)}
+#game-phone .seat-wrap{width:62px}
+#game-phone .cafe-scene.compact .seat-wrap{width:44px}
+#game-phone .zone-label{font-size:10px;padding:2px 7px 2px 9px}
+#game-phone .register-btn{padding:7px 10px;font-size:12.5px}
+#game-phone .source-btn{width:80px}
+#game-phone .source-btn .src-art, #game-phone .source-btn .src-art svg{width:48px;height:48px}
+#game-phone .vessel-wrap{width:116px;height:106px}
+#game-phone .vessel-wrap>svg{width:116px;height:96px}
+#game-phone .vessel-ring{width:100px;height:20px}
+#game-phone .vessel-main{width:88px;bottom:11px}
+#game-phone .bar-actions button{padding:8px 6px;font-size:13.5px}
+#game-phone .bar-feedback{font-size:11.5px}
+}
+#game-phone .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:16px 16px 6px}
+#game-phone .day-btn{border-radius:16px;padding:10px 0 8px;text-align:center;color:var(--ink)}
+#game-phone .day-btn .dow{font-size:11.5px;color:var(--ink-soft);font-weight:700}
+#game-phone .day-btn .dnum{font-size:18px;font-weight:900;line-height:1.3}
+#game-phone .day-btn .has{width:5px;height:5px;border-radius:50%;background:var(--coral);margin:2px auto 0}
+#game-phone .day-btn.sel{background:var(--sea);color:#fff}
+#game-phone .day-btn.sel .dow{color:#cdeeea}
+#game-phone .events{padding:12px 18px calc(44px + var(--bottom-pad));display:grid;gap:11px}
+#game-phone .event{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+#game-phone .event .etime{font-weight:900;color:var(--sea);font-size:15px;flex:0 0 52px}
+#game-phone .event .etitle{font-weight:700;font-size:15px}
+#game-phone .event .eplace{font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+#game-phone .empty-day{text-align:center;color:var(--ink-soft);padding:34px 0;font-size:14px;line-height:1.8}
+#game-phone .setting-group{margin:18px;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+#game-phone .setting-row{display:flex;align-items:center;gap:12px;padding:16px 18px;width:100%;text-align:left;color:var(--ink)}
+#game-phone .setting-row + .setting-row{border-top:1px solid var(--line)}
+#game-phone .setting-row .s-text{flex:1}
+#game-phone .setting-row .s-title{font-weight:700;font-size:15.5px}
+#game-phone .setting-row .s-desc{font-size:12.5px;color:var(--ink-soft);margin-top:2px;line-height:1.55}
+#game-phone .switch{flex:0 0 52px;width:52px;height:31px;border-radius:16px;background:var(--line);position:relative;transition:background .2s}
+#game-phone .switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s}
+#game-phone .switch.on{background:#37b26d}
+#game-phone .switch.on::after{left:24px}
+#game-phone .danger{color:#e5484d;font-weight:900}
+#game-phone .cg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 18px calc(44px + var(--bottom-pad))}
+#game-phone .cg-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-align:left;color:var(--ink);padding:0;box-shadow:0 6px 18px rgba(10,50,70,.06)}
+#game-phone .cg-card:active{transform:scale(.98)}
+#game-phone .cg-art{aspect-ratio:4/3;overflow:hidden}
+#game-phone .cg-art svg{width:100%;height:100%;display:block}
+#game-phone .cg-title{font-weight:900;font-size:14.5px;padding:11px 13px 3px}
+#game-phone .cg-sub{font-size:12px;color:var(--ink-soft);padding:0 13px 13px}
+#game-phone .cg-card.locked .cg-title{color:var(--ink-soft)}
+#game-phone .sheet .cg-big{border-radius:18px;overflow:hidden;aspect-ratio:4/3;margin-bottom:16px}
+#game-phone .sheet .cg-big svg{width:100%;height:100%;display:block}
+#game-phone .vol-wrap{padding:18px 18px calc(44px + var(--bottom-pad));display:grid;gap:14px}
+#game-phone .vol-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px}
+#game-phone .vol-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#game-phone .vol-title{font-weight:900;font-size:17px}
+#game-phone .vol-value{font-family:"Noto Serif TC",serif;font-size:32px;font-weight:900;color:var(--sea);line-height:1}
+#game-phone .vol-value small{font-size:16px}
+#game-phone .vol-desc{font-size:13px;color:var(--ink-soft);line-height:1.65;margin:6px 0 4px}
+#game-phone .vol-card input[type="range"]{width:100%;height:38px;accent-color:var(--sea);cursor:pointer;margin:2px 0 0}
+#game-phone .vol-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);font-weight:700}
+#game-phone .vol-listen{margin-top:14px}
+#game-phone .vol-listen.playing{background:var(--coral)}
+#game-phone .save-wrap{padding:16px 18px calc(44px + var(--bottom-pad));display:grid;gap:14px}
+#game-phone .save-intro{margin:0;color:var(--ink-soft);font-size:13.5px;line-height:1.7}
+#game-phone .save-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:17px 18px;box-shadow:0 6px 18px rgba(10,50,70,.06)}
+#game-phone .save-card.auto{background:linear-gradient(160deg,var(--surface),rgba(87,176,110,.14));border-color:rgba(55,178,109,.45)}
+#game-phone .save-card.empty{border-style:dashed;box-shadow:none}
+#game-phone .save-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#game-phone .save-title{font-weight:900;font-size:16.5px}
+#game-phone .save-title .auto-tag{font-size:11.5px;color:#2c7a4b;background:rgba(55,178,109,.16);border-radius:9px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+#game-phone .save-time{font-size:12.5px;color:var(--ink-soft);font-weight:700;flex:0 0 auto}
+#game-phone .save-summary{font-size:13px;color:var(--ink-soft);line-height:1.75;margin-top:7px}
+#game-phone .save-summary b{color:var(--ink)}
+#game-phone .save-empty-text{font-size:13.5px;color:var(--ink-soft);line-height:1.7;margin-top:6px}
+#game-phone .save-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:9px;margin-top:14px}
+#game-phone .save-actions.two{grid-template-columns:1.4fr 1fr}
+#game-phone .save-actions.one{grid-template-columns:1fr}
+#game-phone .save-actions button{border-radius:15px;padding:12px 6px;font-weight:900;font-size:14.5px}
+#game-phone .save-actions button:active{transform:scale(.97)}
+#game-phone .btn-danger-ghost{background:var(--surface);color:#e5484d;border:1.5px solid rgba(229,72,77,.55)}
+#game-phone .toast{position:absolute;top:56px;left:50%;transform:translate(-50%,-16px);z-index:80;background:rgba(12,52,66,.94);color:#fff;
+    padding:11px 18px;border-radius:16px;font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;
+    transition:opacity .3s,transform .3s;box-shadow:0 14px 34px rgba(0,30,45,.4);max-width:88%;text-align:center}
+#game-phone .toast.show{opacity:1;transform:translate(-50%,0)}
+#game-phone .sheet-backdrop{position:absolute;inset:0;background:rgba(6,32,44,.5);z-index:70;display:none;align-items:flex-end}
+#game-phone .sheet-backdrop.show{display:flex}
+#game-phone .sheet{background:var(--paper);color:var(--ink);width:100%;border-radius:30px 30px 0 0;padding:14px 22px calc(42px + var(--bottom-pad));animation:sheetUp .32s cubic-bezier(.2,.9,.25,1);max-height:88%;overflow-y:auto;scrollbar-width:none}
+#game-phone .sheet::-webkit-scrollbar{display:none}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+#game-phone .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+#game-phone .sheet h3{margin:0 0 4px;font-size:21px;font-weight:900;text-align:center}
+#game-phone .sheet .sheet-sub{text-align:center;color:var(--ink-soft);font-size:13.5px;line-height:1.7;margin:0 0 16px}
+#game-phone .sheet .plant-big{display:grid;place-items:center;margin:6px 0 2px}
+#game-phone .pick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}
+#game-phone .pick-btn{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:12px 4px 10px;text-align:center;color:var(--ink);font-weight:900;font-size:13.5px}
+#game-phone .pick-btn .avatar{margin:0 auto 7px;flex:none}
+#game-phone .pick-btn:active{border-color:#37b26d;transform:scale(.96)}
+#game-phone .home-bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(2px + var(--bottom-pad));z-index:65;width:170px;height:36px;display:grid;place-items:center}
+#game-phone .home-bar i{display:block;width:134px;height:5px;border-radius:3px;background:currentColor;opacity:.55}
+#game-phone .on-home .home-bar{color:#fff}
+#game-phone .on-app .home-bar{color:var(--ink)}
+
+/* ================= 整合進遊戲後的覆寫 ================= */
+#game-phone{position:absolute;inset:0;z-index:300;display:none}
+#game-phone.open{display:block}
+#game-phone .phone{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:0;box-shadow:none;background:transparent}
+#game-phone .screen-wrap{border-radius:0}
+#game-phone .notch{display:none}
+#game-phone .statusbar{padding-top:10px}
+#gamePhoneClose{position:absolute;top:46px;right:14px;z-index:70;display:none;width:38px;height:38px;border-radius:50%;background:rgba(10,60,80,.55);color:#fff;font-size:15px;font-weight:900;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.55);cursor:pointer}
+#gamePhoneClose:active{transform:scale(.92)}
+#unlock-toast{position:absolute;top:64px;left:50%;transform:translate(-50%,-8px);z-index:250;background:rgba(10,79,99,.96);color:#fff;font-size:14px;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#unlock-toast.show{opacity:1;transform:translate(-50%,0)}
+#game-phone .cg-locked{display:grid;place-items:center;height:100%;min-height:120px;color:var(--ink-soft);font-weight:900;font-size:22px;background:var(--surface)}
+#game-phone .cg-art img{width:100%;height:100%;object-fit:cover;display:block}
+#game-phone .log-line{margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#game-phone .log-name{color:var(--sea);font-weight:700}
